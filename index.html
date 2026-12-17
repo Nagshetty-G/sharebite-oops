@@ -185,6 +185,8 @@
           <div id="regNameWrap" class="hidden">
             <label data-i18n="lblName">Full Name / Organization</label>
             <input id="regName" class="input" placeholder="e.g., Annapurna Caterers" />
+            <label data-i18n="lblPhone">Phone Number (for SMS alerts)</label>
+            <input id="regPhone" class="input" placeholder="+919876543210" />
           </div>
           <label data-i18n="lblEmail">Email</label>
           <input id="loginEmail" class="input" type="email" placeholder="donor1@sharebite.org" />
@@ -236,6 +238,8 @@
             <input id="dWin" class="input" value="7:00 PM - 9:00 PM" oninput="updateDonorPreview()" />
             <label data-i18n="lblAddress">Pickup Address</label>
             <input id="dAddr" class="input" value="MG Road, Bengaluru" oninput="updateDonorPreview()" />
+            <label data-i18n="lblDonorPhone">Your Phone (for Delivery Appreciation SMS)</label>
+            <input id="dPhone" class="input" placeholder="+919876543210" />
             <label style="display:flex; gap:8px; align-items:center; margin:10px 0 14px; font-size:13px;">
               <input type="checkbox" id="dSafe" checked /> <span data-i18n="safetyCheck">Food is freshly prepared, hygienic &amp; safe to eat</span>
             </label>
@@ -284,14 +288,15 @@
             <p style="font-size:13px; opacity:0.9;" data-i18n="recSub">Browse live surplus food drops posted across the community</p>
           </div>
         </div>
-        <div class="card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap;">
-          <input id="rSearch" class="input" style="max-width:260px; margin:0;" placeholder="Search food name..." oninput="renderReceiver()" />
-          <select id="rType" class="input" style="max-width:170px; margin:0;" onchange="renderReceiver()">
+        <div class="card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input id="rSearch" class="input" style="max-width:240px; margin:0;" placeholder="Search food name..." oninput="renderReceiver()" />
+          <select id="rType" class="input" style="max-width:160px; margin:0;" onchange="renderReceiver()">
             <option value="ALL" data-i18n="optAll">ALL</option>
             <option value="Vegetarian" data-i18n="veg">Vegetarian</option>
             <option value="Non-Vegetarian" data-i18n="nonVeg">Non-Vegetarian</option>
             <option value="Vegan" data-i18n="vegan">Vegan</option>
           </select>
+          <input id="rPhone" class="input" style="max-width:220px; margin:0;" placeholder="Receiver Phone (+91... for SMS)" />
         </div>
         <div id="receiverFeed" class="feed-grid"></div>
       </section>
@@ -352,7 +357,7 @@
         <div id="adm-sec-approvals" class="card">
           <h3 style="margin-bottom:10px;" data-i18n="tabApprovals">User Approvals</h3>
           <table>
-            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th data-i18n="thName">Name</th><th data-i18n="lblEmail">Email</th><th data-i18n="thRole">Role</th><th data-i18n="thStatus">Status</th><th data-i18n="thAction">Action</th></tr></thead>
             <tbody id="adminUsersBody"></tbody>
           </table>
         </div>
@@ -360,7 +365,7 @@
         <div id="adm-sec-partners" class="card hidden">
           <h3 style="margin-bottom:10px;" data-i18n="tabPartners">Verified Partners &amp; Volunteers</h3>
           <table>
-            <thead><tr><th>Partner Name</th><th>Email</th><th>Role</th><th>Completed Deliveries</th><th>Status</th></tr></thead>
+            <thead><tr><th data-i18n="thPartner">Partner Name</th><th data-i18n="lblEmail">Email</th><th data-i18n="thRole">Role</th><th data-i18n="thCompleted">Completed Deliveries</th><th data-i18n="thStatus">Status</th></tr></thead>
             <tbody id="adminPartnersBody"></tbody>
           </table>
         </div>
@@ -442,7 +447,15 @@
         searchPh: 'Search food name...', claimBtn: 'Claim Food', optDelivBtn: 'Opt for Delivery', approveBtn: 'Approve',
         mealsWord: 'meals', servingsWord: 'Servings', rescuedWord: 'meals rescued', co2Word: 'kg CO2 saved', yourDish: 'Your Surplus Dish',
         stPosted: 'Posted', stClaimed: 'Claimed', stAssigned: 'Assigned', stDelivered: 'Delivered', stPending: 'PENDING', stApproved: 'APPROVED',
-        readyWord: 'Claimed Foods Ready', byWord: 'By:', winWord: 'Window:', pickWord: 'Pickup:', dropWord: 'Drop:'
+        readyWord: 'Claimed Foods Ready', byWord: 'By:', winWord: 'Window:', pickWord: 'Pickup:', dropWord: 'Drop:',
+        newHereReg: 'New here? Register', alreadyReg: 'Already registered? Login', passPh: 'Minimum 6 characters',
+        lblPhone: 'Phone Number (for SMS alerts)', lblDonorPhone: 'Your Phone (for Delivery Appreciation SMS)',
+        st1: '1. Heading to Pickup', st2: '2. Picked Up Order', st3: '3. Out for Delivery',
+        btnArrived: 'Arrived at Pickup', btnStartDrop: 'Start Delivery to Drop', btnMarkDeliv: 'Mark Delivered',
+        thName: 'Name', thRole: 'Role', thAction: 'Action', thPartner: 'Partner Name', thCompleted: 'Completed Deliveries',
+        toastWelcome: 'Welcome to ShareBite!', toastPosted: 'Surplus food posted live to all users!',
+        toastClaimed: 'Food claimed! Delivery Volunteers notified.', toastDelivered: 'Food Delivered! SMS sent to Donor & Receiver.',
+        toastApproved: 'Partner approved across all admins!'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -468,7 +481,15 @@
         searchPh: 'भोजन खोजें...', claimBtn: 'भोजन क्लेम करें', optDelivBtn: 'डिलीवरी चुनें', approveBtn: 'स्वीकृत करें',
         mealsWord: 'भोजन', servingsWord: 'लोगों के लिए', rescuedWord: 'भोजन बचाए गए', co2Word: 'किग्रा CO2 बचाया', yourDish: 'आपका अतिरिक्त भोजन',
         stPosted: 'पोस्ट किया गया', stClaimed: 'क्लेम किया गया', stAssigned: 'असाइन किया गया', stDelivered: 'डिलीवर हुआ', stPending: 'लंबित', stApproved: 'स्वीकृत',
-        readyWord: 'क्लेम किए गए भोजन तैयार', byWord: 'दाता:', winWord: 'समय:', pickWord: 'पिकअप:', dropWord: 'ड्रॉप:'
+        readyWord: 'क्लेम किए गए भोजन तैयार', byWord: 'दाता:', winWord: 'समय:', pickWord: 'पिकअप:', dropWord: 'ड्रॉप:',
+        newHereReg: 'नए हैं? पंजीकरण करें', alreadyReg: 'पहले से खाता है? लॉगिन करें', passPh: 'कम से कम 6 अक्षर',
+        lblPhone: 'फ़ोन नंबर (SMS अलर्ट के लिए)', lblDonorPhone: 'आपका फ़ोन (डिलीवरी धन्यवाद SMS के लिए)',
+        st1: '1. पिकअप के लिए रवाना', st2: '2. भोजन पिकअप किया गया', st3: '3. डिलीवरी के लिए रास्ते में',
+        btnArrived: 'पिकअप पर पहुँच गए', btnStartDrop: 'डिलीवरी शुरू करें', btnMarkDeliv: 'डिलीवर चिह्नित करें',
+        thName: 'नाम', thRole: 'भूमिका', thAction: 'कार्रवाई', thPartner: 'पार्टनर का नाम', thCompleted: 'पूर्ण डिलीवरी',
+        toastWelcome: 'ShareBite में आपका स्वागत है!', toastPosted: 'अतिरिक्त भोजन सभी उपयोगकर्ताओं के लिए लाइव पोस्ट हो गया!',
+        toastClaimed: 'भोजन क्लेम हो गया! डिलीवरी स्वयंसेवकों को सूचित किया गया।', toastDelivered: 'भोजन डिलीवर हो गया! दाता और प्राप्तकर्ता को SMS भेजा गया।',
+        toastApproved: 'सभी एडमिन के लिए पार्टनर स्वीकृत हो गया!'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -494,7 +515,15 @@
         searchPh: 'ಆಹಾರ ಹುಡುಕಿ...', claimBtn: 'ಆಹಾರ ಪಡೆಯಿರಿ', optDelivBtn: 'ಡೆಲಿವರಿ ಆಯ್ಕೆಮಾಡಿ', approveBtn: 'ಅನುಮೋದಿಸಿ',
         mealsWord: 'ಊಟಗಳು', servingsWord: 'ಜನರಿಗೆ', rescuedWord: 'ಊಟ ಉಳಿಸಲಾಗಿದೆ', co2Word: 'ಕೆಜಿ CO2 ಉಳಿತಾಯ', yourDish: 'ನಿಮ್ಮ ಹೆಚ್ಚುವರಿ ಆಹಾರ',
         stPosted: 'ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿದೆ', stClaimed: 'ಕ್ಲೈಮ್ ಆಗಿದೆ', stAssigned: 'ನಿಯೋಜಿಸಲಾಗಿದೆ', stDelivered: 'ತಲುಪಿಸಲಾಗಿದೆ', stPending: 'ಬಾಕಿ ಇದೆ', stApproved: 'ಅನುಮೋದಿಸಲಾಗಿದೆ',
-        readyWord: 'ಕ್ಲೈಮ್ ಆದ ಆಹಾರ ಸಿದ್ಧ', byWord: 'ದಾನಿ:', winWord: 'ಸಮಯ:', pickWord: 'ಪಿಕಪ್:', dropWord: 'ಡ್ರಾಪ್:'
+        readyWord: 'ಕ್ಲೈಮ್ ಆದ ಆಹಾರ ಸಿದ್ಧ', byWord: 'ದಾನಿ:', winWord: 'ಸಮಯ:', pickWord: 'ಪಿಕಪ್:', dropWord: 'ಡ್ರಾಪ್:',
+        newHereReg: 'ಹೊಸಬರೇ? ನೋಂದಾಯಿಸಿ', alreadyReg: 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ? ಲಾಗಿನ್', passPh: 'ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು',
+        lblPhone: 'ಫೋನ್ ಸಂಖ್ಯೆ (SMS ಗಾಗಿ)', lblDonorPhone: 'ನಿಮ್ಮ ಫೋನ್ (ಧನ್ಯವಾದ SMS ಗಾಗಿ)',
+        st1: '1. ಪಿಕಪ್‌ಗೆ ಹೊರಟಿದ್ದಾರೆ', st2: '2. ಆಹಾರ ಪಡೆಯಲಾಗಿದೆ', st3: '3. ತಲುಪಿಸಲು ಹೊರಟಿದ್ದಾರೆ',
+        btnArrived: 'ಪಿಕಪ್ ತಲುಪಿದೆ', btnStartDrop: 'ಡ್ರಾಪ್‌ಗೆ ಹೊರಡಿ', btnMarkDeliv: 'ತಲುಪಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ',
+        thName: 'ಹೆಸರು', thRole: 'ಪಾತ್ರ', thAction: 'ಕ್ರಿಯೆ', thPartner: 'ಪಾಲುದಾರರ ಹೆಸರು', thCompleted: 'ಪೂರ್ಣಗೊಂಡ ಡೆಲಿವರಿಗಳು',
+        toastWelcome: 'ShareBite ಗೆ ಸ್ವಾಗತ!', toastPosted: 'ಹೆಚ್ಚುವರಿ ಆಹಾರ ಲೈವ್ ಪೋಸ್ಟ್ ಆಗಿದೆ!',
+        toastClaimed: 'ಆಹಾರ ಕ್ಲೈಮ್ ಆಗಿದೆ! ಸ್ವಯಂಸೇವಕರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ.', toastDelivered: 'ಆಹಾರ ತಲುಪಿಸಲಾಗಿದೆ! ದಾನಿ ಮತ್ತು ಸ್ವೀಕರಿಸುವವರಿಗೆ SMS ಕಳುಹಿಸಲಾಗಿದೆ.',
+        toastApproved: 'ಪಾಲುದಾರರನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ!'
       },
       te: {
         darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
@@ -520,7 +549,15 @@
         searchPh: 'ఆహారం వెతకండి...', claimBtn: 'ఆహారం క్లెయిమ్ చేయండి', optDelivBtn: 'డెలివరీ ఎంచుకోండి', approveBtn: 'ఆమోదించు',
         mealsWord: 'భోజనాలు', servingsWord: 'మందికి', rescuedWord: 'భోజనం కాపాడబడింది', co2Word: 'కిలో CO2 ఆదా', yourDish: 'మీ మిగులు ఆహారం',
         stPosted: 'పోస్ట్ చేయబడింది', stClaimed: 'క్లెయిమ్ అయింది', stAssigned: 'కేటాయించబడింది', stDelivered: 'డెలివరీ అయింది', stPending: 'పెండింగ్', stApproved: 'ఆమోదించబడింది',
-        readyWord: 'క్లెయిమ్ చేసిన ఆహారం సిద్ధం', byWord: 'దాత:', winWord: 'సమయం:', pickWord: 'పికప్:', dropWord: 'డ్రాప్:'
+        readyWord: 'క్లెయిమ్ చేసిన ఆహారం సిద్ధం', byWord: 'దాత:', winWord: 'సమయం:', pickWord: 'పికప్:', dropWord: 'డ్రాప్:',
+        newHereReg: 'కొత్తవారా? నమోదు చేయండి', alreadyReg: 'ఇప్పటికే ఖాతా ఉందా? లాగిన్', passPh: 'కనీసం 6 అక్షరాలు',
+        lblPhone: 'ఫోన్ నంబర్ (SMS కోసం)', lblDonorPhone: 'మీ ఫోన్ (ధన్యవాదాలు SMS కోసం)',
+        st1: '1. పికప్‌కు వెళ్తున్నారు', st2: '2. ఆహారం తీసుకున్నారు', st3: '3. డెలివరీకి వెళ్తున్నారు',
+        btnArrived: 'పికప్ వద్దకు చేరుకున్నాను', btnStartDrop: 'డెలివరీ ప్రారంభించండి', btnMarkDeliv: 'డెలివరీ అయింది',
+        thName: 'పేరు', thRole: 'పాత్ర', thAction: 'చర్య', thPartner: 'భాగస్వామి పేరు', thCompleted: 'పూర్తయిన డెలివరీలు',
+        toastWelcome: 'ShareBite కు స్వాగతం!', toastPosted: 'మిగులు ఆహారం లైవ్‌లో పోస్ట్ చేయబడింది!',
+        toastClaimed: 'ఆహారం క్లెయిమ్ అయింది! వాలంటీర్లకు తెలియజేయబడింది.', toastDelivered: 'ఆహారం డెలివరీ అయింది! SMS పంపబడింది.',
+        toastApproved: 'భాగస్వామి ఆమోదించబడ్డారు!'
       },
       ta: {
         darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
@@ -546,7 +583,15 @@
         searchPh: 'உணவு தேடு...', claimBtn: 'உணவைப் பெறுக', optDelivBtn: 'டெலிவரி தேர்வு', approveBtn: 'அனுமதி',
         mealsWord: 'உணவுகள்', servingsWord: 'நபர்களுக்கு', rescuedWord: 'உணவு காக்கப்பட்டது', co2Word: 'கிலோ CO2 சேமிப்பு', yourDish: 'உங்கள் மிஞ்சிய உணவு',
         stPosted: 'பதிவிடப்பட்டது', stClaimed: 'பெறப்பட்டது', stAssigned: 'ஒதுக்கப்பட்டது', stDelivered: 'வழங்கப்பட்டது', stPending: 'நிலுவை', stApproved: 'அனுமதிக்கப்பட்டது',
-        readyWord: 'டெலிவரிக்கு தயார்', byWord: 'நன்கொடையாளர்:', winWord: 'நேரம்:', pickWord: 'எடுக்கும் இடம்:', dropWord: 'சேர்க்கும் இடம்:'
+        readyWord: 'டெலிவரிக்கு தயார்', byWord: 'நன்கொடையாளர்:', winWord: 'நேரம்:', pickWord: 'எடுக்கும் இடம்:', dropWord: 'சேர்க்கும் இடம்:',
+        newHereReg: 'புதியவரா? பதிவு செய்க', alreadyReg: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக', passPh: 'குறைந்தது 6 எழுத்துக்கள்',
+        lblPhone: 'தொலைபேசி எண் (SMS க்கு)', lblDonorPhone: 'உங்கள் எண் (நன்றி SMS க்கு)',
+        st1: '1. எடுக்கச் செல்கிறார்', st2: '2. உணவு எடுக்கப்பட்டது', st3: '3. வழங்கச் செல்கிறார்',
+        btnArrived: 'எடுக்கும் இடத்திற்கு வந்தேன்', btnStartDrop: 'டெலிவரி தொடங்கு', btnMarkDeliv: 'வழங்கப்பட்டது',
+        thName: 'பெயர்', thRole: 'பங்கு', thAction: 'செயல்', thPartner: 'பங்குதாரர் பெயர்', thCompleted: 'முடிந்த டெலிவரிகள்',
+        toastWelcome: 'ShareBite க்கு நல்வரவு!', toastPosted: 'உணவு நேரலையில் பதிவிடப்பட்டது!',
+        toastClaimed: 'உணவு பெறப்பட்டது! தன்னார்வலர்களுக்கு அறிவிக்கப்பட்டது.', toastDelivered: 'உணவு வழங்கப்பட்டது! SMS அனுப்பப்பட்டது.',
+        toastApproved: 'பங்குதாரர் அனுமதிக்கப்பட்டார்!'
       },
       mr: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
@@ -572,11 +617,23 @@
         searchPh: 'अन्न शोधा...', claimBtn: 'अन्न क्लेम करा', optDelivBtn: 'डिलिव्हरी निवडा', approveBtn: 'मंजूर करा',
         mealsWord: 'जेवण', servingsWord: 'व्यक्तींसाठी', rescuedWord: 'जेवण वाचवले', co2Word: 'किलो CO2 वाचवला', yourDish: 'तुमचे उरलेले अन्न',
         stPosted: 'पोस्ट केले', stClaimed: 'क्लेम केले', stAssigned: 'नेमले', stDelivered: 'पोहोचवले', stPending: 'प्रलंबित', stApproved: 'मंजूर',
-        readyWord: 'अन्न डिलिव्हरीसाठी तयार', byWord: 'दाता:', winWord: 'वेळ:', pickWord: 'पिकअप:', dropWord: 'ड्रॉप:'
+        readyWord: 'अन्न डिलिव्हरीसाठी तयार', byWord: 'दाता:', winWord: 'वेळ:', pickWord: 'पिकअप:', dropWord: 'ड्रॉप:',
+        newHereReg: 'नवीन आहात? नोंदणी करा', alreadyReg: 'आधीच खाते आहे? लॉगिन करा', passPh: 'किमान 6 अक्षरे',
+        lblPhone: 'फोन नंबर (SMS अलर्टसाठी)', lblDonorPhone: 'तुमचा फोन (धन्यवाद SMS साठी)',
+        st1: '1. पिकअपकडे निघाले', st2: '2. अन्न पिकअप झाले', st3: '3. डिलिव्हरीसाठी मार्गावर',
+        btnArrived: 'पिकअपवर पोहोचलो', btnStartDrop: 'डिलिव्हरी सुरू करा', btnMarkDeliv: 'डिलिव्हर झाले',
+        thName: 'नाव', thRole: 'भूमिका', thAction: 'कृती', thPartner: 'पार्टनरचे नाव', thCompleted: 'पूर्ण डिलिव्हरी',
+        toastWelcome: 'ShareBite मध्ये स्वागत आहे!', toastPosted: 'अन्न सर्वांसाठी लाईव्ह पोस्ट झाले!',
+        toastClaimed: 'अन्न क्लेम झाले! स्वयंसेवकांना कळवले आहे.', toastDelivered: 'अन्न पोहोचवले! दाता व प्राप्तकर्त्याला SMS पाठवला.',
+        toastApproved: 'पार्टनर मंजूर झाला!'
       }
     };
 
     function tr(key) { return (LANG_DICT[currentLang] || LANG_DICT.en)[key] || LANG_DICT.en[key] || key; }
+    function trRole(role) {
+      const m = { Donor: 'rDonor', Receiver: 'rReceiver', 'Delivery Volunteer': 'rVol', Admin: 'rAdmin' };
+      return m[role] ? tr(m[role]) : role;
+    }
     function trFoodType(type) {
       if (type === 'Non-Vegetarian') return tr('nonVeg');
       if (type === 'Vegan') return tr('vegan');
@@ -626,6 +683,9 @@
       document.getElementById('chatInput').placeholder = t.aiPh;
       const rs = document.getElementById('rSearch');
       if (rs) rs.placeholder = t.searchPh;
+      const lp = document.getElementById('loginPass');
+      if (lp) lp.placeholder = t.passPh;
+      updateAuthModeUI();
       renderCurrentDashboard();
     }
 
@@ -659,9 +719,9 @@
     function updateAuthModeUI() {
       const t = LANG_DICT[currentLang] || LANG_DICT.en;
       document.getElementById('regNameWrap').classList.toggle('hidden', !isRegisterMode);
-      document.getElementById('loginTitle').textContent = currentRole + ' — ' + (isRegisterMode ? t.btnRegister : t.btnLogin);
+      document.getElementById('loginTitle').textContent = trRole(currentRole) + ' — ' + (isRegisterMode ? t.btnRegister : t.btnLogin);
       document.getElementById('authSubmitBtn').textContent = isRegisterMode ? t.btnRegister : t.btnLogin;
-      document.getElementById('toggleAuthModeBtn').textContent = isRegisterMode ? 'Already registered? Login' : 'New here? Register';
+      document.getElementById('toggleAuthModeBtn').textContent = isRegisterMode ? t.alreadyReg : t.newHereReg;
     }
 
     async function submitAuth() {
@@ -728,7 +788,8 @@
       const mapView = { Donor: 'donor', Receiver: 'receiver', 'Delivery Volunteer': 'delivery', Admin: 'admin' };
       document.getElementById('view-' + mapView[currentRole]).classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
-      document.getElementById('topWelcome').textContent = '• ' + user.name + ' (' + user.role + ')';
+      document.getElementById('topWelcome').textContent = '• ' + user.name + ' (' + trRole(user.role) + ')';
+      toast(tr('toastWelcome'));
       syncFromNeon().then(renderCurrentDashboard);
       if (currentRole === 'Delivery Volunteer') initDeliveryMap();
     }
@@ -743,9 +804,9 @@
         if (dRes.ok) {
           const rows = await dRes.json();
           state.donations = rows.map(r => ({
-            id: r.id, donorName: r.donor_name, name: r.name, type: r.food_type, qty: r.qty,
+            id: r.id, donorName: r.donor_name, donorPhone: r.donor_phone || '', name: r.name, type: r.food_type, qty: r.qty,
             win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status,
-            receiver: r.receiver, volunteer: r.volunteer_name
+            receiver: r.receiver, receiverPhone: r.receiver_phone || '', volunteer: r.volunteer_name
           }));
         }
         if (uRes.ok) state.users = await uRes.json();
@@ -792,10 +853,12 @@
       const name = document.getElementById('dName').value.trim();
       if (!name) return toast('Enter a food name');
       const item = {
-        id: Date.now(), donorName: currentUser ? currentUser.name : 'Donor', name, type: donorFoodType,
+        id: Date.now(), donorName: currentUser ? currentUser.name : 'Donor',
+        donorPhone: document.getElementById('dPhone')?.value.trim() || '',
+        name, type: donorFoodType,
         qty: Number(document.getElementById('dQty').value) || 25,
         win: document.getElementById('dWin').value, addr: document.getElementById('dAddr').value,
-        dist: (Math.random() * 3 + 0.8).toFixed(1), status: 'Posted', receiver: '-', volunteer: '-'
+        dist: (Math.random() * 3 + 0.8).toFixed(1), status: 'Posted', receiver: '-', receiverPhone: '', volunteer: '-'
       };
       try {
         const res = await fetch('/api/donations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
@@ -803,7 +866,7 @@
         else state.donations.unshift(item);
       } catch (_) { state.donations.unshift(item); }
       document.getElementById('dName').value = '';
-      updateDonorPreview(); renderDonorHistory(); toast('Surplus food posted live to all users!');
+      updateDonorPreview(); renderDonorHistory(); toast(tr('toastPosted'));
     }
     function renderDonorHistory() {
       document.getElementById('dKpiDrops').textContent = state.donations.length;
@@ -830,17 +893,28 @@
     }
     async function claimFood(id) {
       const recName = currentUser ? currentUser.name : 'Shanti Old Age Home';
+      const recPhone = document.getElementById('rPhone')?.value.trim() || '';
       try {
         await fetch('/api/donations', {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, status: 'Claimed', receiver: recName })
+          body: JSON.stringify({ id, status: 'Claimed', receiver: recName, receiverPhone: recPhone })
         });
         await syncFromNeon();
       } catch (_) {
         const d = state.donations.find(x => x.id === id);
-        if (d) { d.status = 'Claimed'; d.receiver = recName; }
+        if (d) { d.status = 'Claimed'; d.receiver = recName; d.receiverPhone = recPhone; }
       }
-      renderReceiver(); toast('Food claimed! Delivery Volunteers notified.');
+      renderReceiver(); toast(tr('toastClaimed'));
+    }
+
+    async function sendSms(to, message) {
+      if (!to || !to.trim()) return;
+      try {
+        await fetch('/api/sms', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to: to.trim(), message })
+        });
+      } catch (_) {}
     }
 
     // Delivery Volunteer
@@ -879,22 +953,28 @@
         });
       } catch (_) {}
       document.getElementById('delivActiveCard').classList.remove('hidden');
-      document.getElementById('delivActiveTitle').textContent = activeTask.name + ' (' + activeTask.qty + ' meals)';
-      document.getElementById('delivActiveRoute').textContent = '● Pickup: ' + activeTask.addr + ' → ▼ Drop: ' + activeTask.receiver;
-      document.getElementById('delivStagePill').textContent = '1. Heading to Pickup';
-      document.getElementById('delivStageBtn').textContent = 'Arrived at Pickup';
+      document.getElementById('delivActiveTitle').textContent = activeTask.name + ' (' + activeTask.qty + ' ' + tr('mealsWord') + ')';
+      document.getElementById('delivActiveRoute').textContent = '● ' + tr('pickWord') + ' ' + activeTask.addr + ' → ▼ ' + tr('dropWord') + ' ' + activeTask.receiver;
+      document.getElementById('delivStagePill').textContent = tr('st1');
+      document.getElementById('delivStageBtn').textContent = tr('btnArrived');
+      const rPhone = activeTask.receiverPhone || document.getElementById('rPhone')?.value;
+      sendSms(rPhone, `ShareBite: Your claimed food '${activeTask.name}' has been accepted by volunteer ${currentUser?.name || 'Volunteer'} and is heading to pickup!`);
       updateDeliveryMapRoute();
     }
     async function advanceDelivery() {
       if (!activeTask) return;
+      const rPhone = activeTask.receiverPhone || document.getElementById('rPhone')?.value;
+      const dPhone = activeTask.donorPhone || document.getElementById('dPhone')?.value;
       if (deliveryStage === 1) {
         deliveryStage = 2;
-        document.getElementById('delivStagePill').textContent = '2. Picked Up Order';
-        document.getElementById('delivStageBtn').textContent = 'Start Delivery to Drop';
+        document.getElementById('delivStagePill').textContent = tr('st2');
+        document.getElementById('delivStageBtn').textContent = tr('btnStartDrop');
+        sendSms(rPhone, `ShareBite: Volunteer has arrived at pickup location for '${activeTask.name}'!`);
       } else if (deliveryStage === 2) {
         deliveryStage = 3;
-        document.getElementById('delivStagePill').textContent = '3. Out for Delivery';
-        document.getElementById('delivStageBtn').textContent = 'Mark Delivered';
+        document.getElementById('delivStagePill').textContent = tr('st3');
+        document.getElementById('delivStageBtn').textContent = tr('btnMarkDeliv');
+        sendSms(rPhone, `ShareBite: Your food '${activeTask.name}' has been picked up and is on the way to your location!`);
         updateDeliveryMapRoute();
       } else {
         try {
@@ -904,11 +984,13 @@
           });
           await syncFromNeon();
         } catch (_) { activeTask.status = 'Delivered'; }
+        sendSms(rPhone, `ShareBite: Your food '${activeTask.name}' (${activeTask.qty} meals) has been delivered! Enjoy.`);
+        sendSms(dPhone, `ShareBite: Thank you! Your donation '${activeTask.name}' was just delivered and saved ${activeTask.qty} people from hunger today!`);
         activeTask = null;
         document.getElementById('delivActiveCard').classList.add('hidden');
         if (targetPin) map.removeLayer(targetPin);
         if (routeLine) map.removeLayer(routeLine);
-        renderDelivery(); toast('Food Delivered!');
+        renderDelivery(); toast(tr('toastDelivered'));
       }
     }
     function updateDeliveryMapRoute() {
@@ -980,7 +1062,7 @@
         const u = state.users.find(x => x.id === id);
         if (u) u.status = 'APPROVED';
       }
-      renderAdmin(); toast('Partner approved across all admins!');
+      renderAdmin(); toast(tr('toastApproved'));
     }
 
     // Real Conversational AI Assistant

@@ -16,6 +16,7 @@ CREATE TABLE web_users (
 CREATE TABLE web_donations (
     id SERIAL PRIMARY KEY,
     donor_name TEXT NOT NULL DEFAULT 'Community Donor',
+    donor_phone TEXT NOT NULL DEFAULT '',
     name TEXT NOT NULL,
     food_type TEXT NOT NULL,
     qty INT NOT NULL,
@@ -24,6 +25,7 @@ CREATE TABLE web_donations (
     dist NUMERIC(5,2) NOT NULL DEFAULT 1.5,
     status TEXT NOT NULL DEFAULT 'Posted',
     receiver TEXT NOT NULL DEFAULT '-',
+    receiver_phone TEXT NOT NULL DEFAULT '',
     volunteer_name TEXT NOT NULL DEFAULT '-',
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
