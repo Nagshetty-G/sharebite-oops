@@ -351,7 +351,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let currentRole = 'donor', donorFoodType = 'Vegetarian', map, riderPin, targetPin, routeLine, simTimer;
-    let activeTask = null, deliveryStage = 1; // 1=Heading to Pickup, 2=Picked Up, 3=Out for Delivery
+    let activeTask = null, deliveryStage = 1, riderPos = [12.9716, 77.5946], roadWaypoints = [];
 
     const state = JSON.parse(localStorage.getItem('sb_web_state') || 'null') || {
       donations: [
@@ -497,12 +497,20 @@
       if (d) { d.status = 'Claimed'; d.receiver = 'Shanti Old Age Home'; save(); renderReceiver(); toast('Food claimed!'); }
     }
 
-    // Delivery Partner
+    // Delivery Partner (Real-time Browser GPS + OSRM Road Route)
     function initDeliveryMap() {
       if (!map) {
-        map = L.map('deliveryMap').setView([12.9716, 77.5946], 13);
+        map = L.map('deliveryMap').setView(riderPos, 13);
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17 }).addTo(map);
-        riderPin = L.circleMarker([12.9716, 77.5946], { radius: 9, color: '#0f766e', fillColor: '#f97316', fillOpacity: 1, weight: 3 }).addTo(map).bindTooltip('You (Live GPS)');
+        riderPin = L.circleMarker(riderPos, { radius: 9, color: '#0f766e', fillColor: '#f97316', fillOpacity: 1, weight: 3 }).addTo(map).bindTooltip('You (Live GPS)');
+        if (navigator.geolocation) {
+          navigator.geolocation.watchPosition(pos => {
+            if (simTimer) return;
+            riderPos = [pos.coords.latitude, pos.coords.longitude];
+            riderPin.setLatLng(riderPos);
+            if (activeTask) updateDeliveryMapRoute();
+          }, () => {}, { enableHighAccuracy: true });
+        }
       } else { setTimeout(() => map.invalidateSize(), 150); }
     }
     function renderDelivery() {
@@ -549,17 +557,31 @@
       const isDrop = deliveryStage === 3;
       const dest = isDrop ? [12.9784, 77.6408] : [12.9756, 77.6066];
       targetPin = L.marker(dest).addTo(map).bindTooltip(isDrop ? 'Drop: ' + activeTask.receiver : 'Pickup: ' + activeTask.addr);
-      routeLine = L.polyline([[12.9716, 77.5946], dest], { color: isDrop ? '#ef4444' : '#f59e0b', weight: 4 }).addTo(map);
-      map.fitBounds(L.latLngBounds([[12.9716, 77.5946], dest]), { padding: [40, 40], maxZoom: 16 });
+      const url = `https://router.project-osrm.org/route/v1/driving/${riderPos[1]},${riderPos[0]};${dest[1]},${dest[0]}?overview=full&geometries=geojson`;
+      fetch(url).then(r => r.json()).then(data => {
+        if (data.routes && data.routes.length) {
+          roadWaypoints = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+        } else {
+          roadWaypoints = [riderPos, dest];
+        }
+        routeLine = L.polyline(roadWaypoints, { color: isDrop ? '#ef4444' : '#f59e0b', weight: 4.5 }).addTo(map);
+        map.fitBounds(L.latLngBounds([riderPos, dest]), { padding: [40, 40], maxZoom: 16 });
+      }).catch(() => {
+        roadWaypoints = [riderPos, dest];
+        routeLine = L.polyline(roadWaypoints, { color: isDrop ? '#ef4444' : '#f59e0b', weight: 4.5 }).addTo(map);
+        map.fitBounds(L.latLngBounds([riderPos, dest]), { padding: [40, 40], maxZoom: 16 });
+      });
     }
     function simulateRider() {
       if (!activeTask || simTimer) { clearInterval(simTimer); simTimer = null; return; }
-      const dest = deliveryStage === 3 ? [12.9784, 77.6408] : [12.9756, 77.6066];
-      let step = 0;
+      if (!roadWaypoints.length) return;
+      let i = 0;
+      const step = Math.max(1, Math.floor(roadWaypoints.length / 25));
       simTimer = setInterval(() => {
-        step++;
-        if (step > 15) { clearInterval(simTimer); simTimer = null; return; }
-        riderPin.setLatLng([12.9716 + (dest[0] - 12.9716) * (step / 15), 77.5946 + (dest[1] - 77.5946) * (step / 15)]);
+        if (i >= roadWaypoints.length) { clearInterval(simTimer); simTimer = null; return; }
+        riderPos = roadWaypoints[i];
+        riderPin.setLatLng(riderPos);
+        i += step;
       }, 400);
     }
 
