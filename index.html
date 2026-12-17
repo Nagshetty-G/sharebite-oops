@@ -131,23 +131,23 @@
         <div class="role-grid">
           <div class="card role-card" onclick="openLogin('donor')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#10b981,#059669);">D</div>
-            <h3 style="color:#059669;">Donor</h3>
-            <p style="color:var(--muted); font-size:13px; margin-top:6px;">Hotels, restaurants, caterers, function halls &amp; households</p>
+            <h3 id="lblDonor" style="color:#059669;">Donor</h3>
+            <p id="lblDonorDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Hotels, restaurants, caterers, function halls &amp; households</p>
           </div>
           <div class="card role-card" onclick="openLogin('receiver')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">R</div>
-            <h3 style="color:#ea580c;">Receiver</h3>
-            <p style="color:var(--muted); font-size:13px; margin-top:6px;">Old age homes, orphanages, NGOs &amp; community kitchens</p>
+            <h3 id="lblReceiver" style="color:#ea580c;">Receiver</h3>
+            <p id="lblReceiverDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Old age homes, orphanages, NGOs &amp; community kitchens</p>
           </div>
           <div class="card role-card" onclick="openLogin('delivery')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#14b8a6,#0f766e);">V</div>
-            <h3 style="color:#0f766e;">Delivery Partner</h3>
-            <p style="color:var(--muted); font-size:13px; margin-top:6px;">Volunteer riders helping deliver surplus meals</p>
+            <h3 id="lblDelivery" style="color:#0f766e;">Delivery Partner</h3>
+            <p id="lblDeliveryDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Volunteer riders helping deliver surplus meals</p>
           </div>
           <div class="card role-card" onclick="openLogin('admin')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#6366f1,#4338ca);">A</div>
-            <h3 style="color:#4338ca;">Admin</h3>
-            <p style="color:var(--muted); font-size:13px; margin-top:6px;">Verify accounts, monitor donations &amp; view impact</p>
+            <h3 id="lblAdmin" style="color:#4338ca;">Admin</h3>
+            <p id="lblAdminDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Verify accounts, monitor donations &amp; view impact</p>
           </div>
         </div>
       </section>
@@ -162,9 +162,10 @@
             </div>
           </div>
           <label>Email</label>
-          <input id="loginEmail" class="input" type="email" />
+          <input id="loginEmail" class="input" type="email" placeholder="donor1@sharebite.org" />
           <label>Password</label>
-          <input id="loginPass" class="input" type="password" />
+          <input id="loginPass" class="input" type="password" placeholder="Minimum 6 characters" />
+          <p id="loginError" class="hidden" style="color:var(--red); font-size:12.5px; font-weight:700; margin-bottom:8px;"></p>
           <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
             <button class="btn btn-primary" onclick="doLogin()">Login</button>
             <button class="btn btn-accent" onclick="demoLogin()">⚡ Demo Login (Auto-Fill)</button>
@@ -411,6 +412,20 @@
       doLogin();
     }
     function doLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginError');
+      if (!email || !email.includes('@')) {
+        err.textContent = 'Please enter a valid email address.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!pass || pass.length < 6) {
+        err.textContent = 'Password must be at least 6 characters.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
       hideAllViews();
       document.getElementById('view-' + currentRole).classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
@@ -425,8 +440,25 @@
     function toggleDarkMode() { document.body.classList.toggle('dark'); }
 
     function changeLang(code) {
-      const titles = { en: 'Choose Your Role', hi: 'अपनी भूमिका चुनें', kn: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', te: 'మీ పాత్రను ఎంచుకోండి', ta: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', mr: 'तुमची भूमिका निवडा' };
-      document.getElementById('lblChooseRole').textContent = titles[code] || titles.en;
+      const i18n = {
+        en: { role: 'Choose Your Role', tag: 'No food wasted, no one hungry', d: 'Donor', dd: 'Hotels, restaurants, caterers, function halls & households', r: 'Receiver', rd: 'Old age homes, orphanages, NGOs & community kitchens', v: 'Delivery Partner', vd: 'Volunteer riders helping deliver surplus meals', a: 'Admin', ad: 'Verify accounts, monitor donations & view impact' },
+        hi: { role: 'अपनी भूमिका चुनें', tag: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे', d: 'दाता (Donor)', dd: 'होटल, रेस्तरां, कैटरर्स, समारोह हॉल और घर', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालय, एनजीओ और सामुदायिक रसोई', v: 'डिलीवरी पार्टनर', vd: 'भोजन पहुँचाने वाले स्वयंसेवक', a: 'एडमिन', ad: 'खातों का सत्यापन और प्रभाव रिपोर्ट देखें' },
+        kn: { role: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tag: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ', d: 'ದಾನಿ (Donor)', dd: 'ಹೋಟೆಲ್‌ಗಳು, ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು, ಕ್ಯಾಟರರ್‌ಗಳು ಮತ್ತು ಮನೆಗಳು', r: 'ಸ್ವೀಕರಿಸುವವರು (Receiver)', rd: 'ವೃದ್ಧಾಶ್ರಮಗಳು, ಅನಾಥಾಶ್ರಮಗಳು ಮತ್ತು ಎನ್‌ಜಿಒಗಳು', v: 'ಡೆಲಿವರಿ ಪಾಲುದಾರ', vd: 'ಆಹಾರ ತಲುಪಿಸುವ ಸ್ವಯಂಸೇವಕರು', a: 'ನಿರ್ವಾಹಕ (Admin)', ad: 'ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವರದಿಗಳನ್ನು ನೋಡಿ' },
+        te: { role: 'మీ పాత్రను ఎంచుకోండి', tag: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు', d: 'దాత (Donor)', dd: 'హోటళ్ళు, రెస్టారెంట్లు, క్యాటరర్లు & గృహాలు', r: 'స్వీకర్త (Receiver)', rd: 'వృద్ధాశ్రమాలు, అనాథాశ్రమాలు & NGO లు', v: 'డెలివరీ భాగస్వామి', vd: 'ఆహారం అందించే వాలంటీర్లు', a: 'అడ్మిన్', ad: 'ఖాతాలను ధృవీకరించండి మరియు నివేదికలు చూడండి' },
+        ta: { role: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tag: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது', d: 'நன்கொடையாளர் (Donor)', dd: 'ஹோட்டல்கள், உணவகங்கள், கேட்டரர்கள் & வீடுகள்', r: 'பெறுநர் (Receiver)', rd: 'முதியோர் இல்லங்கள், அனாதை இல்லங்கள் & NGOக்கள்', v: 'டெலிவரி கூட்டாளர்', vd: 'உணவு வழங்கும் தன்னார்வலர்கள்', a: 'நிர்வாகி (Admin)', ad: 'கணக்குகளை சரிபார்த்து அறிக்கைகளைப் பார்க்கவும்' },
+        mr: { role: 'तुमची भूमिका निवडा', tag: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये', d: 'दाता (Donor)', dd: 'हॉटेल्स, रेस्टॉरंट्स, केटरर्स आणि घरे', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालये, स्वयंसेवी संस्था', v: 'डिलिव्हरी पार्टनर', vd: 'अन्न पोहोचवणारे स्वयंसेवक', a: 'अ‍ॅडमिन', ad: 'खाती तपासा आणि अहवाल पहा' }
+      };
+      const t = i18n[code] || i18n.en;
+      document.getElementById('lblChooseRole').textContent = t.role;
+      document.getElementById('lblTagline').textContent = t.tag;
+      document.getElementById('lblDonor').textContent = t.d;
+      document.getElementById('lblDonorDesc').textContent = t.dd;
+      document.getElementById('lblReceiver').textContent = t.r;
+      document.getElementById('lblReceiverDesc').textContent = t.rd;
+      document.getElementById('lblDelivery').textContent = t.v;
+      document.getElementById('lblDeliveryDesc').textContent = t.vd;
+      document.getElementById('lblAdmin').textContent = t.a;
+      document.getElementById('lblAdminDesc').textContent = t.ad;
     }
 
     function switchSubTab(role, tab, btn) {
