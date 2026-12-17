@@ -205,7 +205,7 @@
       <section id="view-donor" class="hidden">
         <div class="banner banner-donor">
           <div>
-            <h2 id="donorBannerTitle">Donor Dashboard</h2>
+            <h2 id="donorBannerTitle" data-i18n="donorTitle">Donor Dashboard</h2>
             <p style="font-size:13px; opacity:0.9;" data-i18n="donorSub">Post surplus food &amp; see live community food drops in real time</p>
           </div>
         </div>
@@ -220,9 +220,9 @@
             <label data-i18n="lblFoodName">Food Name</label>
             <input id="dName" class="input" placeholder="e.g., Veg Pulao & Paneer Curry" oninput="updateDonorPreview()" />
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-              <button class="chip active" onclick="setDonorType('Vegetarian',this)">● Vegetarian</button>
-              <button class="chip" onclick="setDonorType('Non-Vegetarian',this)">▲ Non-Vegetarian</button>
-              <button class="chip" onclick="setDonorType('Vegan',this)">✦ Vegan</button>
+              <button class="chip active" data-i18n="vegChip" onclick="setDonorType('Vegetarian',this)">● Vegetarian</button>
+              <button class="chip" data-i18n="nonVegChip" onclick="setDonorType('Non-Vegetarian',this)">▲ Non-Vegetarian</button>
+              <button class="chip" data-i18n="veganChip" onclick="setDonorType('Vegan',this)">✦ Vegan</button>
             </div>
             <label data-i18n="lblServings">Quantity (Servings)</label>
             <input id="dQty" class="input" type="number" value="50" oninput="updateDonorPreview()" />
@@ -280,17 +280,17 @@
       <section id="view-receiver" class="hidden">
         <div class="banner banner-receiver">
           <div>
-            <h2 id="receiverBannerTitle">Receiver Dashboard</h2>
+            <h2 id="receiverBannerTitle" data-i18n="recTitle">Receiver Dashboard</h2>
             <p style="font-size:13px; opacity:0.9;" data-i18n="recSub">Browse live surplus food drops posted across the community</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap;">
           <input id="rSearch" class="input" style="max-width:260px; margin:0;" placeholder="Search food name..." oninput="renderReceiver()" />
           <select id="rType" class="input" style="max-width:170px; margin:0;" onchange="renderReceiver()">
-            <option value="ALL">ALL</option>
-            <option value="Vegetarian">Vegetarian</option>
-            <option value="Non-Vegetarian">Non-Vegetarian</option>
-            <option value="Vegan">Vegan</option>
+            <option value="ALL" data-i18n="optAll">ALL</option>
+            <option value="Vegetarian" data-i18n="veg">Vegetarian</option>
+            <option value="Non-Vegetarian" data-i18n="nonVeg">Non-Vegetarian</option>
+            <option value="Vegan" data-i18n="vegan">Vegan</option>
           </select>
         </div>
         <div id="receiverFeed" class="feed-grid"></div>
@@ -300,7 +300,7 @@
       <section id="view-delivery" class="hidden">
         <div class="banner banner-delivery">
           <div>
-            <h2 id="delivBannerTitle">Delivery Volunteer Dashboard</h2>
+            <h2 id="delivBannerTitle" data-i18n="delivTitle">Delivery Volunteer Dashboard</h2>
             <p style="font-size:13px; opacity:0.9;" data-i18n="delivSub">Live GPS Active • Help deliver claimed meals to shelters</p>
           </div>
           <span id="delivClaimedBadge" class="pill" style="background:rgba(255,255,255,0.22); color:#fff; font-size:13px; padding:6px 14px;">0 Claimed Foods Ready</span>
@@ -332,7 +332,7 @@
       <section id="view-admin" class="hidden">
         <div class="banner banner-admin">
           <div>
-            <h2 id="adminBannerTitle">Admin Control Center</h2>
+            <h2 id="adminBannerTitle" data-i18n="adminTitle">Admin Control Center</h2>
             <p style="font-size:13px; opacity:0.9;" data-i18n="adminSub">Centralized real-time approvals, partner stats &amp; live activity</p>
           </div>
         </div>
@@ -436,7 +436,13 @@
         adminSub: 'Centralized real-time approvals, partner stats & live activity', admMeals: 'Total Meals Rescued', admActive: 'Active Deliveries',
         admPartners: 'Verified Partners (Click for Details)', admPending: 'Pending Approvals',
         tabApprovals: 'User Approvals', tabPartners: 'Verified Partners & Volunteers', tabActivity: 'Live Activity Feed',
-        aiTitle: 'ShareBite AI Assistant', aiGreet: 'Hi! Ask me anything in your language.', aiQ1: 'Donate', aiQ2: 'Find food', aiQ3: 'Safety', send: 'Send', aiPh: 'Ask anything...'
+        aiTitle: 'ShareBite AI Assistant', aiGreet: 'Hi! Ask me anything in your language.', aiQ1: 'Donate', aiQ2: 'Find food', aiQ3: 'Safety', send: 'Send', aiPh: 'Ask anything...',
+        donorTitle: 'Donor Dashboard', recTitle: 'Receiver Dashboard', delivTitle: 'Delivery Volunteer Dashboard', adminTitle: 'Admin Control Center',
+        veg: 'Vegetarian', nonVeg: 'Non-Vegetarian', vegan: 'Vegan', vegChip: '● Vegetarian', nonVegChip: '▲ Non-Vegetarian', veganChip: '✦ Vegan', optAll: 'ALL',
+        searchPh: 'Search food name...', claimBtn: 'Claim Food', optDelivBtn: 'Opt for Delivery', approveBtn: 'Approve',
+        mealsWord: 'meals', servingsWord: 'Servings', rescuedWord: 'meals rescued', co2Word: 'kg CO2 saved', yourDish: 'Your Surplus Dish',
+        stPosted: 'Posted', stClaimed: 'Claimed', stAssigned: 'Assigned', stDelivered: 'Delivered', stPending: 'PENDING', stApproved: 'APPROVED',
+        readyWord: 'Claimed Foods Ready', byWord: 'By:', winWord: 'Window:', pickWord: 'Pickup:', dropWord: 'Drop:'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -456,7 +462,13 @@
         adminSub: 'केंद्रीकृत रीयल-टाइम स्वीकृति और लाइव गतिविधि', admMeals: 'बचाए गए कुल भोजन', admActive: 'सक्रिय डिलीवरी',
         admPartners: 'सत्यापित पार्टनर्स (विवरण देखें)', admPending: 'लंबित स्वीकृतियाँ',
         tabApprovals: 'उपयोगकर्ता स्वीकृति', tabPartners: 'सत्यापित पार्टनर्स और स्वयंसेवक', tabActivity: 'लाइव गतिविधि फ़ीड',
-        aiTitle: 'ShareBite AI सहायक', aiGreet: 'नमस्ते! अपनी भाषा में कुछ भी पूछें।', aiQ1: 'दान करें', aiQ2: 'भोजन खोजें', aiQ3: 'सुरक्षा', send: 'भेजें', aiPh: 'कुछ भी पूछें...'
+        aiTitle: 'ShareBite AI सहायक', aiGreet: 'नमस्ते! अपनी भाषा में कुछ भी पूछें।', aiQ1: 'दान करें', aiQ2: 'भोजन खोजें', aiQ3: 'सुरक्षा', send: 'भेजें', aiPh: 'कुछ भी पूछें...',
+        donorTitle: 'दाता डैशबोर्ड', recTitle: 'प्राप्तकर्ता डैशबोर्ड', delivTitle: 'डिलीवरी स्वयंसेवक डैशबोर्ड', adminTitle: 'एडमिन कंट्रोल सेंटर',
+        veg: 'शाकाहारी', nonVeg: 'मांसाहारी', vegan: 'वीगन', vegChip: '● शाकाहारी', nonVegChip: '▲ मांसाहारी', veganChip: '✦ वीगन', optAll: 'सभी',
+        searchPh: 'भोजन खोजें...', claimBtn: 'भोजन क्लेम करें', optDelivBtn: 'डिलीवरी चुनें', approveBtn: 'स्वीकृत करें',
+        mealsWord: 'भोजन', servingsWord: 'लोगों के लिए', rescuedWord: 'भोजन बचाए गए', co2Word: 'किग्रा CO2 बचाया', yourDish: 'आपका अतिरिक्त भोजन',
+        stPosted: 'पोस्ट किया गया', stClaimed: 'क्लेम किया गया', stAssigned: 'असाइन किया गया', stDelivered: 'डिलीवर हुआ', stPending: 'लंबित', stApproved: 'स्वीकृत',
+        readyWord: 'क्लेम किए गए भोजन तैयार', byWord: 'दाता:', winWord: 'समय:', pickWord: 'पिकअप:', dropWord: 'ड्रॉप:'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -476,7 +488,13 @@
         adminSub: 'ಕೇಂದ್ರೀಕೃತ ನೈಜ-ಸಮಯದ ಅನುಮೋದನೆಗಳು', admMeals: 'ಉಳಿಸಿದ ಊಟಗಳು', admActive: 'ಸಕ್ರಿಯ ಡೆಲಿವರಿಗಳು',
         admPartners: 'ಪರಿಶೀಲಿಸಿದ ಪಾಲುದಾರರು', admPending: 'ಬಾಕಿ ಅನುಮೋದನೆಗಳು',
         tabApprovals: 'ಅನುಮೋದನೆಗಳು', tabPartners: 'ಪರಿಶೀಲಿಸಿದ ಪಾಲುದಾರರು', tabActivity: 'ಲೈವ್ ಚಟುವಟಿಕೆ',
-        aiTitle: 'ShareBite AI ಸಹಾಯಕ', aiGreet: 'ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ.', aiQ1: 'ದಾನ', aiQ2: 'ಆಹಾರ ಹುಡುಕಿ', aiQ3: 'ಸುರಕ್ಷತೆ', send: 'ಕಳುಹಿಸಿ', aiPh: 'ಏನಾದರೂ ಕೇಳಿ...'
+        aiTitle: 'ShareBite AI ಸಹಾಯಕ', aiGreet: 'ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ.', aiQ1: 'ದಾನ', aiQ2: 'ಆಹಾರ ಹುಡುಕಿ', aiQ3: 'ಸುರಕ್ಷತೆ', send: 'ಕಳುಹಿಸಿ', aiPh: 'ಏನಾದರೂ ಕೇಳಿ...',
+        donorTitle: 'ದಾನಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', recTitle: 'ಸ್ವೀಕರಿಸುವವರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', delivTitle: 'ಡೆಲಿವರಿ ಸ್ವಯಂಸೇವಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', adminTitle: 'ನಿರ್ವಾಹಕ ಕೇಂದ್ರ',
+        veg: 'ಸಸ್ಯಾಹಾರಿ', nonVeg: 'ಮಾಂಸಾಹಾರಿ', vegan: 'ವೀಗನ್', vegChip: '● ಸಸ್ಯಾಹಾರಿ', nonVegChip: '▲ ಮಾಂಸಾಹಾರಿ', veganChip: '✦ ವೀಗನ್', optAll: 'ಎಲ್ಲಾ',
+        searchPh: 'ಆಹಾರ ಹುಡುಕಿ...', claimBtn: 'ಆಹಾರ ಪಡೆಯಿರಿ', optDelivBtn: 'ಡೆಲಿವರಿ ಆಯ್ಕೆಮಾಡಿ', approveBtn: 'ಅನುಮೋದಿಸಿ',
+        mealsWord: 'ಊಟಗಳು', servingsWord: 'ಜನರಿಗೆ', rescuedWord: 'ಊಟ ಉಳಿಸಲಾಗಿದೆ', co2Word: 'ಕೆಜಿ CO2 ಉಳಿತಾಯ', yourDish: 'ನಿಮ್ಮ ಹೆಚ್ಚುವರಿ ಆಹಾರ',
+        stPosted: 'ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿದೆ', stClaimed: 'ಕ್ಲೈಮ್ ಆಗಿದೆ', stAssigned: 'ನಿಯೋಜಿಸಲಾಗಿದೆ', stDelivered: 'ತಲುಪಿಸಲಾಗಿದೆ', stPending: 'ಬಾಕಿ ಇದೆ', stApproved: 'ಅನುಮೋದಿಸಲಾಗಿದೆ',
+        readyWord: 'ಕ್ಲೈಮ್ ಆದ ಆಹಾರ ಸಿದ್ಧ', byWord: 'ದಾನಿ:', winWord: 'ಸಮಯ:', pickWord: 'ಪಿಕಪ್:', dropWord: 'ಡ್ರಾಪ್:'
       },
       te: {
         darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
@@ -496,7 +514,13 @@
         adminSub: 'రియల్-టైమ్ ఆమోదాలు & గణాంకాలు', admMeals: 'కాపాడిన భోజనం', admActive: 'యాక్టివ్ డెలివరీలు',
         admPartners: 'ధృవీకరించిన భాగస్వాములు', admPending: 'పెండింగ్ ఆమోదాలు',
         tabApprovals: 'ఆమోదాలు', tabPartners: 'ధృవీకరించిన భాగస్వాములు', tabActivity: 'లైవ్ యాక్టివిటీ',
-        aiTitle: 'ShareBite AI సహాయకుడు', aiGreet: 'నమస్కారం! మీ భాషలో అడగండి.', aiQ1: 'దానం', aiQ2: 'ఆహారం', aiQ3: 'భద్రత', send: 'పంపండి', aiPh: 'ఏదైనా అడగండి...'
+        aiTitle: 'ShareBite AI సహాయకుడు', aiGreet: 'నమస్కారం! మీ భాషలో అడగండి.', aiQ1: 'దానం', aiQ2: 'ఆహారం', aiQ3: 'భద్రత', send: 'పంపండి', aiPh: 'ఏదైనా అడగండి...',
+        donorTitle: 'దాత డాష్‌బోర్డ్', recTitle: 'స్వీకర్త డాష్‌బోర్డ్', delivTitle: 'డెలివరీ వాలంటీర్ డాష్‌బోర్డ్', adminTitle: 'అడ్మిన్ కంట్రోల్ సెంటర్',
+        veg: 'శాకాహారి', nonVeg: 'మాంసాహారి', vegan: 'వీగన్', vegChip: '● శాకాహారి', nonVegChip: '▲ మాంసాహారి', veganChip: '✦ వీగన్', optAll: 'అన్నీ',
+        searchPh: 'ఆహారం వెతకండి...', claimBtn: 'ఆహారం క్లెయిమ్ చేయండి', optDelivBtn: 'డెలివరీ ఎంచుకోండి', approveBtn: 'ఆమోదించు',
+        mealsWord: 'భోజనాలు', servingsWord: 'మందికి', rescuedWord: 'భోజనం కాపాడబడింది', co2Word: 'కిలో CO2 ఆదా', yourDish: 'మీ మిగులు ఆహారం',
+        stPosted: 'పోస్ట్ చేయబడింది', stClaimed: 'క్లెయిమ్ అయింది', stAssigned: 'కేటాయించబడింది', stDelivered: 'డెలివరీ అయింది', stPending: 'పెండింగ్', stApproved: 'ఆమోదించబడింది',
+        readyWord: 'క్లెయిమ్ చేసిన ఆహారం సిద్ధం', byWord: 'దాత:', winWord: 'సమయం:', pickWord: 'పికప్:', dropWord: 'డ్రాప్:'
       },
       ta: {
         darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
@@ -516,7 +540,13 @@
         adminSub: 'நேரலை ஒப்புதல்கள் & அறிக்கைகள்', admMeals: 'காக்கப்பட்ட உணவுகள்', admActive: 'செயலில் டெலிவரிகள்',
         admPartners: 'சரிபார்க்கப்பட்டவர்கள்', admPending: 'நிலுவையில் உள்ளவை',
         tabApprovals: 'ஒப்புதல்கள்', tabPartners: 'சரிபார்க்கப்பட்டவர்கள்', tabActivity: 'நேரலை செயல்பாடு',
-        aiTitle: 'ShareBite AI உதவியாளர்', aiGreet: 'வணக்கம்! உங்கள் மொழியில் கேளுங்கள்.', aiQ1: 'தானம்', aiQ2: 'உணவு', aiQ3: 'பாதுகாப்பு', send: 'அனுப்பு', aiPh: 'எதையும் கேளுங்கள்...'
+        aiTitle: 'ShareBite AI உதவியாளர்', aiGreet: 'வணக்கம்! உங்கள் மொழியில் கேளுங்கள்.', aiQ1: 'தானம்', aiQ2: 'உணவு', aiQ3: 'பாதுகாப்பு', send: 'அனுப்பு', aiPh: 'எதையும் கேளுங்கள்...',
+        donorTitle: 'நன்கொடையாளர் முகப்பு', recTitle: 'பெறுநர் முகப்பு', delivTitle: 'டெலிவரி தன்னார்வலர் முகப்பு', adminTitle: 'நிர்வாக மையம்',
+        veg: 'சைவம்', nonVeg: 'அசைவம்', vegan: 'வீகன்', vegChip: '● சைவம்', nonVegChip: '▲ அசைவம்', veganChip: '✦ வீகன்', optAll: 'அனைத்தும்',
+        searchPh: 'உணவு தேடு...', claimBtn: 'உணவைப் பெறுக', optDelivBtn: 'டெலிவரி தேர்வு', approveBtn: 'அனுமதி',
+        mealsWord: 'உணவுகள்', servingsWord: 'நபர்களுக்கு', rescuedWord: 'உணவு காக்கப்பட்டது', co2Word: 'கிலோ CO2 சேமிப்பு', yourDish: 'உங்கள் மிஞ்சிய உணவு',
+        stPosted: 'பதிவிடப்பட்டது', stClaimed: 'பெறப்பட்டது', stAssigned: 'ஒதுக்கப்பட்டது', stDelivered: 'வழங்கப்பட்டது', stPending: 'நிலுவை', stApproved: 'அனுமதிக்கப்பட்டது',
+        readyWord: 'டெலிவரிக்கு தயார்', byWord: 'நன்கொடையாளர்:', winWord: 'நேரம்:', pickWord: 'எடுக்கும் இடம்:', dropWord: 'சேர்க்கும் இடம்:'
       },
       mr: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
@@ -536,9 +566,26 @@
         adminSub: 'रिअल-टाइम मंजुरी आणि लाईव्ह अ‍ॅक्टिव्हिटी', admMeals: 'वाचवलेले जेवण', admActive: 'सक्रिय डिलिव्हरी',
         admPartners: 'सत्यापित पार्टनर्स', admPending: 'प्रलंबित मंजुरी',
         tabApprovals: 'मंजुरी', tabPartners: 'सत्यापित पार्टनर्स', tabActivity: 'लाईव्ह अ‍ॅक्टिव्हिटी',
-        aiTitle: 'ShareBite AI सहाय्यक', aiGreet: 'नमस्कार! तुमच्या भाषेत काहीही विचारा.', aiQ1: 'अन्नदान', aiQ2: 'अन्न शोधा', aiQ3: 'सुरक्षा', send: 'पाठवा', aiPh: 'काहीही विचारा...'
+        aiTitle: 'ShareBite AI सहाय्यक', aiGreet: 'नमस्कार! तुमच्या भाषेत काहीही विचारा.', aiQ1: 'अन्नदान', aiQ2: 'अन्न शोधा', aiQ3: 'सुरक्षा', send: 'पाठवा', aiPh: 'काहीही विचारा...',
+        donorTitle: 'दाता डॅशबोर्ड', recTitle: 'प्राप्तकर्ता डॅशबोर्ड', delivTitle: 'डिलिव्हरी स्वयंसेवक डॅशबोर्ड', adminTitle: 'अ‍ॅडमिन कंट्रोल सेंटर',
+        veg: 'शाकाहारी', nonVeg: 'मांसाहारी', vegan: 'व्हेगन', vegChip: '● शाकाहारी', nonVegChip: '▲ मांसाहारी', veganChip: '✦ व्हेगन', optAll: 'सर्व',
+        searchPh: 'अन्न शोधा...', claimBtn: 'अन्न क्लेम करा', optDelivBtn: 'डिलिव्हरी निवडा', approveBtn: 'मंजूर करा',
+        mealsWord: 'जेवण', servingsWord: 'व्यक्तींसाठी', rescuedWord: 'जेवण वाचवले', co2Word: 'किलो CO2 वाचवला', yourDish: 'तुमचे उरलेले अन्न',
+        stPosted: 'पोस्ट केले', stClaimed: 'क्लेम केले', stAssigned: 'नेमले', stDelivered: 'पोहोचवले', stPending: 'प्रलंबित', stApproved: 'मंजूर',
+        readyWord: 'अन्न डिलिव्हरीसाठी तयार', byWord: 'दाता:', winWord: 'वेळ:', pickWord: 'पिकअप:', dropWord: 'ड्रॉप:'
       }
     };
+
+    function tr(key) { return (LANG_DICT[currentLang] || LANG_DICT.en)[key] || LANG_DICT.en[key] || key; }
+    function trFoodType(type) {
+      if (type === 'Non-Vegetarian') return tr('nonVeg');
+      if (type === 'Vegan') return tr('vegan');
+      return tr('veg');
+    }
+    function trStatus(st) {
+      const m = { Posted: 'stPosted', Claimed: 'stClaimed', Assigned: 'stAssigned', Delivered: 'stDelivered', PENDING: 'stPending', APPROVED: 'stApproved' };
+      return m[st] ? tr(m[st]) : st;
+    }
 
     function toast(msg) {
       const t = document.getElementById('toast');
@@ -577,6 +624,9 @@
         if (t[k]) el.textContent = t[k];
       });
       document.getElementById('chatInput').placeholder = t.aiPh;
+      const rs = document.getElementById('rSearch');
+      if (rs) rs.placeholder = t.searchPh;
+      renderCurrentDashboard();
     }
 
     function hideAllViews() {
@@ -729,13 +779,13 @@
     function setDonorQty(q) { document.getElementById('dQty').value = q; updateDonorPreview(); }
     function updateDonorPreview() {
       const q = Number(document.getElementById('dQty').value) || 0;
-      document.getElementById('prevName').textContent = document.getElementById('dName').value.trim() || 'Your Surplus Dish';
-      document.getElementById('prevType').textContent = donorFoodType;
-      document.getElementById('prevQty').textContent = q + ' Servings';
-      document.getElementById('prevWin').textContent = 'Window: ' + document.getElementById('dWin').value;
-      document.getElementById('prevAddr').textContent = 'Pickup: ' + document.getElementById('dAddr').value;
-      document.getElementById('prevImpact').textContent = q + ' meals rescued';
-      document.getElementById('prevCo2').textContent = '~' + (q * 2.5).toFixed(1) + ' kg CO2 saved';
+      document.getElementById('prevName').textContent = document.getElementById('dName').value.trim() || tr('yourDish');
+      document.getElementById('prevType').textContent = trFoodType(donorFoodType);
+      document.getElementById('prevQty').textContent = q + ' ' + tr('servingsWord');
+      document.getElementById('prevWin').textContent = tr('winWord') + ' ' + document.getElementById('dWin').value;
+      document.getElementById('prevAddr').textContent = tr('pickWord') + ' ' + document.getElementById('dAddr').value;
+      document.getElementById('prevImpact').textContent = q + ' ' + tr('rescuedWord');
+      document.getElementById('prevCo2').textContent = '~' + (q * 2.5).toFixed(1) + ' ' + tr('co2Word');
     }
     async function postDonation() {
       if (!document.getElementById('dSafe').checked) return toast('Confirm food safety checklist');
@@ -760,7 +810,7 @@
       document.getElementById('dKpiServ').textContent = state.donations.reduce((s, d) => s + Number(d.qty), 0);
       document.getElementById('dKpiClaimed').textContent = state.donations.filter(d => d.status !== 'Posted').length;
       document.getElementById('donorTableBody').innerHTML = state.donations.map(d => `
-        <tr><td><strong>${d.name}</strong></td><td>${d.donorName || '-'}</td><td>${d.qty} meals</td><td><span class="pill">${d.status}</span></td><td>${d.receiver}</td></tr>
+        <tr><td><strong>${d.name}</strong></td><td>${d.donorName || '-'}</td><td>${d.qty} ${tr('mealsWord')}</td><td><span class="pill">${trStatus(d.status)}</span></td><td>${d.receiver}</td></tr>
       `).join('');
     }
 
@@ -771,12 +821,12 @@
       const list = state.donations.filter(d => d.status === 'Posted' && d.name.toLowerCase().includes(q) && (t === 'ALL' || d.type === t));
       document.getElementById('receiverFeed').innerHTML = list.map(d => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="pill">${d.type}</span><span class="pill orange">${d.dist} km</span></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="pill">${trFoodType(d.type)}</span><span class="pill orange">${d.dist} km</span></div>
           <h3 style="margin-bottom:6px;">${d.name}</h3>
-          <p style="font-size:12.5px; color:var(--muted);">By: ${d.donorName || 'Donor'} • ${d.qty} Servings</p>
+          <p style="font-size:12.5px; color:var(--muted);">${tr('byWord')} ${d.donorName || '-'} • ${d.qty} ${tr('servingsWord')}</p>
           <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">${d.addr}</p>
-          <button class="btn btn-accent" style="width:100%;" onclick="claimFood(${d.id})">Claim Food</button>
-        </div>`).join('') || '<p style="color:var(--muted);">No available surplus food right now.</p>';
+          <button class="btn btn-accent" style="width:100%;" onclick="claimFood(${d.id})">${tr('claimBtn')}</button>
+        </div>`).join('') || '<p style="color:var(--muted);">-</p>';
     }
     async function claimFood(id) {
       const recName = currentUser ? currentUser.name : 'Shanti Old Age Home';
@@ -810,13 +860,13 @@
     }
     function renderDelivery() {
       const claimed = state.donations.filter(d => d.status === 'Claimed');
-      document.getElementById('delivClaimedBadge').textContent = claimed.length + ' Claimed Foods Ready';
+      document.getElementById('delivClaimedBadge').textContent = claimed.length + ' ' + tr('readyWord');
       document.getElementById('delivOpenList').innerHTML = claimed.map(d => `
         <div class="card" style="padding:14px; box-shadow:none;">
-          <strong>${d.name}</strong> <span class="pill">${d.qty} meals</span>
-          <p style="font-size:12.5px; color:var(--muted); margin:6px 0 10px;">● Pickup: ${d.addr} → ▼ Drop: ${d.receiver}</p>
-          <button class="btn btn-primary" style="width:100%;" onclick="acceptDelivery(${d.id})">Opt for Delivery</button>
-        </div>`).join('') || '<p style="color:var(--muted); font-size:13px;">No claimed foods waiting right now.</p>';
+          <strong>${d.name}</strong> <span class="pill">${d.qty} ${tr('mealsWord')}</span>
+          <p style="font-size:12.5px; color:var(--muted); margin:6px 0 10px;">● ${tr('pickWord')} ${d.addr} → ▼ ${tr('dropWord')} ${d.receiver}</p>
+          <button class="btn btn-primary" style="width:100%;" onclick="acceptDelivery(${d.id})">${tr('optDelivBtn')}</button>
+        </div>`).join('') || '<p style="color:var(--muted); font-size:13px;">-</p>';
     }
     async function acceptDelivery(id) {
       activeTask = state.donations.find(d => d.id === id);
@@ -905,21 +955,21 @@
       document.getElementById('adminUsersBody').innerHTML = state.users.map(u => `
         <tr>
           <td><strong>${u.name}</strong></td><td>${u.email || '-'}</td><td>${u.role}</td>
-          <td><span class="pill ${u.status==='PENDING'?'orange':''}">${u.status}</span></td>
-          <td>${u.status==='PENDING' ? `<button class="btn btn-primary" style="padding:5px 12px;" onclick="approveUser(${u.id})">Approve</button>` : '-'}</td>
+          <td><span class="pill ${u.status==='PENDING'?'orange':''}">${trStatus(u.status)}</span></td>
+          <td>${u.status==='PENDING' ? `<button class="btn btn-primary" style="padding:5px 12px;" onclick="approveUser(${u.id})">${tr('approveBtn')}</button>` : '-'}</td>
         </tr>`).join('');
 
       document.getElementById('adminPartnersBody').innerHTML = state.users.filter(u => u.status === 'APPROVED').map(u => `
         <tr>
           <td><strong>${u.name}</strong></td><td>${u.email || '-'}</td><td>${u.role}</td>
-          <td><span class="pill indigo">${u.completed_deliveries || 0} completed</span></td>
-          <td><span class="pill">${u.status}</span></td>
+          <td><span class="pill indigo">${u.completed_deliveries || 0}</span></td>
+          <td><span class="pill">${trStatus(u.status)}</span></td>
         </tr>`).join('');
 
       document.getElementById('adminActivityList').innerHTML = state.donations.map(d => `
         <div class="card" style="padding:12px; box-shadow:none;">
-          <strong>${d.name}</strong> (${d.qty} servings) — <span class="pill">${d.status}</span>
-          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Donor: ${d.donorName || '-'} • Receiver: ${d.receiver} • Volunteer: ${d.volunteer || '-'}</div>
+          <strong>${d.name}</strong> (${d.qty} ${tr('servingsWord')}) — <span class="pill">${trStatus(d.status)}</span>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${tr('thDonor')}: ${d.donorName || '-'} • ${tr('thClaimedBy')}: ${d.receiver}</div>
         </div>`).join('');
     }
     async function approveUser(id) {
