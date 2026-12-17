@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareBite — Share a Bite, Share Hope</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(148, 163, 184, 0.28);
+      --emerald: #10b981;
+      --lime: #84cc16;
+      --orange: #f97316;
+      --indigo: #6366f1;
+    }
+    body.dark {
+      --bg: #020617;
+      --surface: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; transition: 0.25s; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; color: var(--emerald); }
+    .logo-pill { background: linear-gradient(135deg, var(--emerald), var(--orange)); color: #fff; padding: 5px 10px; border-radius: 10px; font-size: 13px; }
+    .btn { border: none; border-radius: 999px; padding: 9px 18px; font-weight: 700; cursor: pointer; font-size: 13.5px; transition: 0.15s; }
+    .btn-primary { background: linear-gradient(90deg, var(--emerald), #059669); color: #fff; }
+    .btn-accent { background: linear-gradient(90deg, var(--orange), #ea580c); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .hero { text-align: center; padding: 48px 16px 32px; }
+    .badge { display: inline-block; background: rgba(16,185,129,0.14); color: var(--emerald); font-weight: 800; font-size: 12px; padding: 5px 14px; border-radius: 999px; margin-bottom: 14px; }
+    .hero h1 { font-size: 40px; font-weight: 900; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 680px; margin: 0 auto 22px; font-size: 16px; }
+    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
+    .tech-pill { background: var(--surface); border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px; }
+    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 9px 20px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: 0 10px 28px rgba(15,23,42,0.06); }
+    .kpi { text-align: center; }
+    .kpi .val { font-size: 32px; font-weight: 900; color: var(--emerald); }
+    .kpi .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); margin: 6px 0 12px; font-size: 14px; }
+    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(16,185,129,0.16); color: var(--emerald); }
+    .status-pill.orange { background: rgba(249,115,22,0.16); color: var(--orange); }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 14px; overflow-x: auto; font-size: 13px; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="logo-pill">SB</span> ShareBite</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn btn-outline" onclick="document.body.classList.toggle('dark')">Toggle Dark Mode</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="hero">
+      <span class="badge">RESCUE FOOD • FEED HOPE</span>
+      <h1>No food wasted, no one hungry.</h1>
+      <p>ShareBite connects surplus food from hotels, caterers, and events with old age homes, orphanages, and community kitchens — built with pure Java 17, JavaFX 21, and MySQL JDBC.</p>
+      <div class="pills">
+        <span class="tech-pill">Java 17+</span>
+        <span class="tech-pill">JavaFX 21 (FXML + CSS)</span>
+        <span class="tech-pill">MySQL + Plain JDBC</span>
+        <span class="tech-pill">Haversine + Leaflet OSRM</span>
+        <span class="tech-pill">6-Language i18n</span>
+        <span class="tech-pill">AI Chatbot + Offline FAQ</span>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('donor', this)">Donor</button>
+      <button class="tab-btn" onclick="showTab('receiver', this)">Receiver</button>
+      <button class="tab-btn" onclick="showTab('delivery', this)">Delivery Partner</button>
+      <button class="tab-btn" onclick="showTab('admin', this)">Admin</button>
+    </div>
+
+    <!-- DONOR TAB -->
+    <section id="tab-donor" class="bento-grid">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Post Surplus Food (Live Demo)</h3>
+        <label>Food Name</label>
+        <input id="foodName" class="input" placeholder="e.g., Veg Pulao & Paneer Curry" />
+        <label>Servings</label>
+        <input id="foodQty" class="input" type="number" value="40" />
+        <label>Pickup Address</label>
+        <input id="foodAddr" class="input" value="MG Road, Bengaluru" />
+        <button class="btn btn-primary" style="width:100%;" onclick="postFood()">Post Surplus Food</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Active Food Drops</h3>
+        <div id="dropsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- RECEIVER TAB -->
+    <section id="tab-receiver" class="bento-grid hidden">
+      <div class="card">
+        <h3>Available Nearby Food</h3>
+        <p style="color:var(--muted); font-size:13px; margin:6px 0 14px;">Sorted nearest-first using the Haversine distance formula.</p>
+        <div id="receiverList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- DELIVERY TAB -->
+    <section id="tab-delivery" class="bento-grid hidden">
+      <div class="card">
+        <h3>Zomato-Style Live Delivery Tracker</h3>
+        <p style="color:var(--muted); font-size:13px; margin:6px 0 14px;">3-Stage Stepper: Heading to Pickup → Picked Up → Out for Delivery</p>
+        <div class="card" style="box-shadow:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Chicken Biryani (50 meals)</strong>
+            <span class="status-pill orange" id="riderStage">1. Heading to Pickup</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">● Pickup: MG Road → ▼ Drop: Indiranagar (1.37 km)</p>
+          <button class="btn btn-accent" onclick="advanceRider()">Advance Delivery Stage</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="bento-grid hidden">
+      <div class="card kpi"><div class="val" id="kpiMeals">110</div><div class="lbl">Total Meals Rescued</div></div>
+      <div class="card kpi"><div class="val">5</div><div class="lbl">Verified Partners</div></div>
+      <div class="card kpi"><div class="val" style="color:var(--orange);">1</div><div class="lbl">Pending Approvals</div></div>
+    </section>
+
+    <section class="card" style="margin-top:28px;">
+      <h3>Run the Full JavaFX Desktop App Locally</h3>
+      <pre>mvn test
+mvn javafx:run</pre>
+    </section>
+  </div>
+
+  <script>
+    const drops = [
+      { name: 'Veg Pulao & Paneer Curry', qty: 60, addr: 'MG Road, Bengaluru', status: 'Posted' },
+      { name: 'Chicken Biryani', qty: 50, addr: 'Jayanagar, Bengaluru', status: 'Claimed' }
+    ];
+    let stageIdx = 0;
+    const stages = ['1. Heading to Pickup', '2. Picked Up Order', '3. Out for Delivery', 'Delivered ✓'];
+
+    function render() {
+      const dEl = document.getElementById('dropsList');
+      const rEl = document.getElementById('receiverList');
+      dEl.innerHTML = drops.map(d => `<div class="card" style="padding:12px; box-shadow:none;">
+        <div style="display:flex; justify-content:space-between;"><strong>${d.name}</strong><span class="status-pill">${d.status}</span></div>
+        <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${d.qty} servings • ${d.addr}</div>
+      </div>`).join('');
+
+      rEl.innerHTML = drops.filter(d => d.status === 'Posted').map((d, i) => `<div class="card" style="padding:12px; box-shadow:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>${d.name}</strong><div style="font-size:12.5px; color:var(--muted);">${d.qty} servings • ${d.addr}</div></div>
+          <button class="btn btn-accent" onclick="claimFood('${d.name}')">Claim Food</button>
+        </div>
+      </div>`).join('') || '<p style="color:var(--muted);">All current drops claimed!</p>';
+
+      const claimedMeals = drops.filter(d => d.status !== 'Posted').reduce((s, d) => s + Number(d.qty), 0);
+      document.getElementById('kpiMeals').textContent = claimedMeals;
+    }
+
+    function postFood() {
+      const name = document.getElementById('foodName').value.trim();
+      const qty = Number(document.getElementById('foodQty').value) || 25;
+      const addr = document.getElementById('foodAddr').value.trim() || 'Bengaluru';
+      if (!name) return alert('Enter a food name!');
+      drops.unshift({ name, qty, addr, status: 'Posted' });
+      document.getElementById('foodName').value = '';
+      render();
+    }
+
+    function claimFood(name) {
+      const item = drops.find(d => d.name === name && d.status === 'Posted');
+      if (item) { item.status = 'Claimed'; render(); }
+    }
+
+    function advanceRider() {
+      stageIdx = (stageIdx + 1) % stages.length;
+      document.getElementById('riderStage').textContent = stages[stageIdx];
+    }
+
+    function showTab(name, btn) {
+      ['donor','receiver','delivery','admin'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    render();
+  </script>
+</body>
+</html>
