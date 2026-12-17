@@ -20,7 +20,6 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; transition: 0.2s; }
     .hidden { display: none !important; }
 
-    /* Splash */
     #view-splash {
       min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       background: linear-gradient(135deg, #064e3b, #0f172a, #431407); color: #fff; text-align: center; padding: 24px;
@@ -34,7 +33,6 @@
     .progress-track { width: 300px; height: 10px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, var(--orange)); transition: width 0.1s linear; }
 
-    /* Top Bar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       padding: 12px 22px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
@@ -56,13 +54,15 @@
     .pill.indigo { background: rgba(99,102,241,0.16); color: var(--indigo); }
     .input { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); margin: 5px 0 12px; font-size: 13.5px; }
 
-    /* Role Cards */
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; max-width: 720px; margin: 28px auto; }
+    .lang-card { text-align: center; cursor: pointer; transition: 0.2s; padding: 22px; }
+    .lang-card:hover { transform: translateY(-4px); border-color: var(--emerald); }
+
     .role-grid { display: grid; grid-template-columns: repeat(2, minmax(250px, 290px)); gap: 20px; justify-content: center; margin-top: 24px; }
     .role-card { text-align: center; cursor: pointer; transition: 0.2s; }
     .role-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(16,185,129,0.22); }
     .circle-icon { width: 54px; height: 54px; border-radius: 999px; color: #fff; font-weight: 900; font-size: 22px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
 
-    /* Banners */
     .banner { border-radius: 18px; padding: 18px 22px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
     .banner-donor { background: linear-gradient(90deg, #059669, #10b981); }
     .banner-receiver { background: linear-gradient(90deg, #ea580c, #f97316); }
@@ -73,9 +73,11 @@
     .tab-btn { background: rgba(148,163,184,0.16); border: none; color: var(--text); padding: 8px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--emerald); color: #fff; }
 
-    .bento-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
-    .bento-split { display: grid; grid-template-columns: 1fr 1.45fr; gap: 16px; }
+    .bento-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+    .bento-split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { cursor: pointer; transition: 0.15s; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: var(--emerald); }
     .kpi-val { font-size: 30px; font-weight: 900; color: var(--emerald); }
     .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 
@@ -85,7 +87,7 @@
 
     #deliveryMap { height: 470px; width: 100%; border-radius: 14px; }
     .fab-ai { position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border-radius: 999px; border: none; background: linear-gradient(135deg, var(--emerald), var(--orange)); color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(16,185,129,0.4); z-index: 50; }
-    .chat-box { position: fixed; right: 24px; bottom: 94px; width: 350px; max-height: 450px; display: flex; flex-direction: column; z-index: 50; }
+    .chat-box { position: fixed; right: 24px; bottom: 94px; width: 350px; max-height: 460px; display: flex; flex-direction: column; z-index: 50; }
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #059669; color: #fff; padding: 10px 20px; border-radius: 999px; font-weight: 700; z-index: 60; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
     @media (max-width: 820px) { .role-grid, .bento-2, .bento-split { grid-template-columns: 1fr; } }
   </style>
@@ -107,6 +109,7 @@
     <header class="topbar">
       <div class="brand" onclick="goRoleSelection()"><span class="brand-badge">SB</span> ShareBite <span id="topWelcome" style="color:var(--muted); font-size:13px; font-weight:600;"></span></div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span id="liveSyncBadge" class="pill">● Live Sync</span>
         <select id="langSelect" class="input" style="width:auto; margin:0; padding:6px 10px;" onchange="changeLang(this.value)">
           <option value="en">English</option>
           <option value="hi">हिन्दी (Hindi)</option>
@@ -121,55 +124,79 @@
     </header>
 
     <main class="container">
+      <!-- 1.5 PREFERRED LANGUAGE PICKER -->
+      <section id="view-lang" class="hidden">
+        <div style="text-align:center; padding-top:20px;">
+          <span class="pill">WELCOME TO SHAREBITE</span>
+          <h1 style="font-size:32px; font-weight:900; margin:12px 0 6px;">Choose Your Preferred Language</h1>
+          <p style="color:var(--muted);">Select a language to continue — every screen and AI Assistant will use it.</p>
+        </div>
+        <div class="lang-grid">
+          <div class="card lang-card" onclick="pickInitialLang('en')"><h3>English</h3><p style="color:var(--muted); font-size:12.5px;">Default</p></div>
+          <div class="card lang-card" onclick="pickInitialLang('hi')"><h3>हिन्दी</h3><p style="color:var(--muted); font-size:12.5px;">Hindi</p></div>
+          <div class="card lang-card" onclick="pickInitialLang('kn')"><h3>ಕನ್ನಡ</h3><p style="color:var(--muted); font-size:12.5px;">Kannada</p></div>
+          <div class="card lang-card" onclick="pickInitialLang('te')"><h3>తెలుగు</h3><p style="color:var(--muted); font-size:12.5px;">Telugu</p></div>
+          <div class="card lang-card" onclick="pickInitialLang('ta')"><h3>தமிழ்</h3><p style="color:var(--muted); font-size:12.5px;">Tamil</p></div>
+          <div class="card lang-card" onclick="pickInitialLang('mr')"><h3>मराठी</h3><p style="color:var(--muted); font-size:12.5px;">Marathi</p></div>
+        </div>
+      </section>
+
       <!-- 2. ROLE SELECTION -->
-      <section id="view-roles">
+      <section id="view-roles" class="hidden">
         <div style="text-align:center; padding: 14px 0 6px;">
-          <span class="pill">RESCUE FOOD • FEED HOPE</span>
-          <h1 id="lblChooseRole" style="font-size:34px; font-weight:900; margin:10px 0 6px;">Choose Your Role</h1>
-          <p id="lblTagline" style="color:var(--muted);">No food wasted, no one hungry</p>
+          <span class="pill" data-i18n="heroBadge">RESCUE FOOD • FEED HOPE</span>
+          <h1 style="font-size:34px; font-weight:900; margin:10px 0 6px;" data-i18n="roleTitle">Choose Your Role</h1>
+          <p style="color:var(--muted);" data-i18n="tagline">No food wasted, no one hungry</p>
         </div>
         <div class="role-grid">
-          <div class="card role-card" onclick="openLogin('donor')">
+          <div class="card role-card" onclick="openLogin('Donor')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#10b981,#059669);">D</div>
-            <h3 id="lblDonor" style="color:#059669;">Donor</h3>
-            <p id="lblDonorDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Hotels, restaurants, caterers, function halls &amp; households</p>
+            <h3 style="color:#059669;" data-i18n="rDonor">Donor</h3>
+            <p style="color:var(--muted); font-size:13px; margin-top:6px;" data-i18n="rDonorDesc">Hotels, restaurants, caterers, function halls &amp; households</p>
           </div>
-          <div class="card role-card" onclick="openLogin('receiver')">
+          <div class="card role-card" onclick="openLogin('Receiver')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">R</div>
-            <h3 id="lblReceiver" style="color:#ea580c;">Receiver</h3>
-            <p id="lblReceiverDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Old age homes, orphanages, NGOs &amp; community kitchens</p>
+            <h3 style="color:#ea580c;" data-i18n="rReceiver">Receiver</h3>
+            <p style="color:var(--muted); font-size:13px; margin-top:6px;" data-i18n="rReceiverDesc">Old age homes, orphanages, NGOs &amp; community kitchens</p>
           </div>
-          <div class="card role-card" onclick="openLogin('delivery')">
+          <div class="card role-card" onclick="openLogin('Delivery Volunteer')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#14b8a6,#0f766e);">V</div>
-            <h3 id="lblDelivery" style="color:#0f766e;">Delivery Partner</h3>
-            <p id="lblDeliveryDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Volunteer riders helping deliver surplus meals</p>
+            <h3 style="color:#0f766e;" data-i18n="rVol">Delivery Volunteer</h3>
+            <p style="color:var(--muted); font-size:13px; margin-top:6px;" data-i18n="rVolDesc">Community volunteers helping deliver surplus meals</p>
           </div>
-          <div class="card role-card" onclick="openLogin('admin')">
+          <div class="card role-card" onclick="openLogin('Admin')">
             <div class="circle-icon" style="background:linear-gradient(135deg,#6366f1,#4338ca);">A</div>
-            <h3 id="lblAdmin" style="color:#4338ca;">Admin</h3>
-            <p id="lblAdminDesc" style="color:var(--muted); font-size:13px; margin-top:6px;">Verify accounts, monitor donations &amp; view impact</p>
+            <h3 style="color:#4338ca;" data-i18n="rAdmin">Admin</h3>
+            <p style="color:var(--muted); font-size:13px; margin-top:6px;" data-i18n="rAdminDesc">Verify accounts, monitor donations &amp; view impact</p>
           </div>
         </div>
       </section>
 
-      <!-- 3. LOGIN -->
-      <section id="view-login" class="hidden" style="max-width:440px; margin: 24px auto;">
+      <!-- 3. LOGIN & REGISTER -->
+      <section id="view-login" class="hidden" style="max-width:450px; margin: 20px auto;">
         <div class="card">
           <div id="loginBanner" class="banner banner-donor" style="margin-bottom:16px;">
             <div>
-              <h2 id="loginTitle">Donor Login</h2>
-              <p style="font-size:13px; opacity:0.9;">Sign in to continue to ShareBite</p>
+              <h2 id="loginTitle">Login</h2>
+              <p style="font-size:13px; opacity:0.9;" data-i18n="loginSub">Sign in or create your ShareBite account</p>
             </div>
           </div>
-          <label>Email</label>
+
+          <div id="regNameWrap" class="hidden">
+            <label data-i18n="lblName">Full Name / Organization</label>
+            <input id="regName" class="input" placeholder="e.g., Annapurna Caterers" />
+          </div>
+          <label data-i18n="lblEmail">Email</label>
           <input id="loginEmail" class="input" type="email" placeholder="donor1@sharebite.org" />
-          <label>Password</label>
+          <label data-i18n="lblPass">Password</label>
           <input id="loginPass" class="input" type="password" placeholder="Minimum 6 characters" />
-          <p id="loginError" class="hidden" style="color:var(--red); font-size:12.5px; font-weight:700; margin-bottom:8px;"></p>
-          <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
-            <button class="btn btn-primary" onclick="doLogin()">Login</button>
-            <button class="btn btn-accent" onclick="demoLogin()">⚡ Demo Login (Auto-Fill)</button>
-            <button class="btn btn-outline" onclick="goRoleSelection()">Back</button>
+          <p id="loginError" class="hidden" style="color:var(--red); font-size:12.5px; font-weight:700; margin-bottom:10px;"></p>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button id="authSubmitBtn" class="btn btn-primary" data-i18n="btnLogin" onclick="submitAuth()">Login</button>
+            <button class="btn btn-accent" data-i18n="btnDemo" onclick="demoLogin()">⚡ Demo Login (Auto-Fill)</button>
+            <button id="toggleAuthModeBtn" class="btn btn-outline" onclick="toggleAuthMode()">New here? Register</button>
+            <button class="btn btn-outline" data-i18n="btnBack" onclick="goRoleSelection()">Back</button>
           </div>
         </div>
       </section>
@@ -178,72 +205,71 @@
       <section id="view-donor" class="hidden">
         <div class="banner banner-donor">
           <div>
-            <h2>Donor Dashboard — Grand Palace Hotel</h2>
-            <p style="font-size:13px; opacity:0.9;">Drop surplus food in seconds — tracked live to nearby shelters</p>
+            <h2 id="donorBannerTitle">Donor Dashboard</h2>
+            <p style="font-size:13px; opacity:0.9;" data-i18n="donorSub">Post surplus food &amp; see live community food drops in real time</p>
           </div>
         </div>
         <div class="tabs">
-          <button class="tab-btn active" onclick="switchSubTab('donor','post',this)">Post Surplus Food</button>
-          <button class="tab-btn" onclick="switchSubTab('donor','history',this)">My Donations History</button>
+          <button class="tab-btn active" data-i18n="tabPost" onclick="switchSubTab('donor','post',this)">Post Surplus Food</button>
+          <button class="tab-btn" data-i18n="tabCommunity" onclick="switchSubTab('donor','history',this)">Community &amp; My Drops</button>
         </div>
 
         <div id="donor-tab-post" class="bento-2">
           <div class="card">
-            <h3 style="margin-bottom:10px;"><span class="pill">01</span> What's on the menu?</h3>
-            <label>Food Name</label>
-            <input id="dName" class="input" placeholder="e.g., Veg Pulao & Paneer Butter Masala" oninput="updateDonorPreview()" />
+            <h3 style="margin-bottom:10px;"><span class="pill">01</span> <span data-i18n="menuHead">What's on the menu?</span></h3>
+            <label data-i18n="lblFoodName">Food Name</label>
+            <input id="dName" class="input" placeholder="e.g., Veg Pulao & Paneer Curry" oninput="updateDonorPreview()" />
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
               <button class="chip active" onclick="setDonorType('Vegetarian',this)">● Vegetarian</button>
               <button class="chip" onclick="setDonorType('Non-Vegetarian',this)">▲ Non-Vegetarian</button>
               <button class="chip" onclick="setDonorType('Vegan',this)">✦ Vegan</button>
             </div>
-            <label>Quantity (Servings)</label>
+            <label data-i18n="lblServings">Quantity (Servings)</label>
             <input id="dQty" class="input" type="number" value="50" oninput="updateDonorPreview()" />
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
               <button class="chip" onclick="setDonorQty(25)">25</button>
               <button class="chip" onclick="setDonorQty(50)">50</button>
               <button class="chip" onclick="setDonorQty(100)">100</button>
-              <button class="chip" onclick="setDonorQty(150)">150 servings</button>
+              <button class="chip" onclick="setDonorQty(150)">150</button>
             </div>
-            <h3 style="margin:12px 0 8px;"><span class="pill">02</span> Freshness &amp; Pickup</h3>
-            <label>Pickup Window</label>
+            <label data-i18n="lblWindow">Pickup Window</label>
             <input id="dWin" class="input" value="7:00 PM - 9:00 PM" oninput="updateDonorPreview()" />
-            <label>Pickup Address</label>
+            <label data-i18n="lblAddress">Pickup Address</label>
             <input id="dAddr" class="input" value="MG Road, Bengaluru" oninput="updateDonorPreview()" />
             <label style="display:flex; gap:8px; align-items:center; margin:10px 0 14px; font-size:13px;">
-              <input type="checkbox" id="dSafe" checked /> Food was prepared hygienically &amp; is safe to eat
+              <input type="checkbox" id="dSafe" checked /> <span data-i18n="safetyCheck">Food is freshly prepared, hygienic &amp; safe to eat</span>
             </label>
-            <button class="btn btn-primary btn-pill" style="width:100%; padding:12px;" onclick="postDonation()">Post Surplus Food</button>
+            <button class="btn btn-primary btn-pill" style="width:100%; padding:12px;" data-i18n="btnPostFood" onclick="postDonation()">Post Surplus Food</button>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:14px;">
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span class="pill">LIVE DROP PREVIEW</span>
+                <span class="pill" data-i18n="livePreview">LIVE DROP PREVIEW</span>
                 <span id="prevType" class="pill">● Vegetarian</span>
               </div>
               <h3 id="prevName" style="margin-bottom:8px;">Your Surplus Dish</h3>
               <span id="prevQty" class="pill orange">50 Servings</span>
-              <p id="prevWin" style="font-size:13px; color:var(--muted); margin-top:10px;">Window: 7:00 PM - 9:00 PM</p>
-              <p id="prevAddr" style="font-size:13px; color:var(--muted);">Pickup: MG Road, Bengaluru</p>
+              <p id="prevWin" style="font-size:13px; color:var(--muted); margin-top:10px;"></p>
+              <p id="prevAddr" style="font-size:13px; color:var(--muted);"></p>
             </div>
             <div class="card" style="background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(249,115,22,0.10));">
-              <span class="pill">ESTIMATED IMPACT</span>
+              <span class="pill" data-i18n="estImpact">ESTIMATED IMPACT</span>
               <h3 id="prevImpact" style="margin-top:8px;">50 meals rescued</h3>
-              <p id="prevCo2" style="font-size:13px; color:var(--muted);">~125.0 kg CO2 saved from landfill</p>
+              <p id="prevCo2" style="font-size:13px; color:var(--muted);">~125.0 kg CO2 saved</p>
             </div>
           </div>
         </div>
 
         <div id="donor-tab-history" class="hidden">
           <div class="kpi-grid">
-            <div class="card"><div class="kpi-val" id="dKpiDrops">0</div><div style="color:var(--muted); font-size:13px;">Total Drops</div></div>
-            <div class="card"><div class="kpi-val" id="dKpiServ" style="color:var(--orange);">0</div><div style="color:var(--muted); font-size:13px;">Servings Shared</div></div>
-            <div class="card"><div class="kpi-val" id="dKpiClaimed">0</div><div style="color:var(--muted); font-size:13px;">Meals Claimed</div></div>
+            <div class="card"><div class="kpi-val" id="dKpiDrops">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="kpiDrops">Total Community Drops</div></div>
+            <div class="card"><div class="kpi-val" id="dKpiServ" style="color:var(--orange);">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="kpiServ">Servings Shared</div></div>
+            <div class="card"><div class="kpi-val" id="dKpiClaimed">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="kpiClaimed">Meals Claimed</div></div>
           </div>
           <div class="card">
             <table>
-              <thead><tr><th>Food Name</th><th>Type</th><th>Servings</th><th>Status</th><th>Claimed By</th></tr></thead>
+              <thead><tr><th data-i18n="thFood">Food</th><th data-i18n="thDonor">Posted By</th><th data-i18n="thServ">Servings</th><th data-i18n="thStatus">Status</th><th data-i18n="thClaimedBy">Claimed By</th></tr></thead>
               <tbody id="donorTableBody"></tbody>
             </table>
           </div>
@@ -254,8 +280,8 @@
       <section id="view-receiver" class="hidden">
         <div class="banner banner-receiver">
           <div>
-            <h2>Receiver Dashboard — Shanti Old Age Home</h2>
-            <p style="font-size:13px; opacity:0.9;">Fresh surplus food drops near you — sorted nearest-first</p>
+            <h2 id="receiverBannerTitle">Receiver Dashboard</h2>
+            <p style="font-size:13px; opacity:0.9;" data-i18n="recSub">Browse live surplus food drops posted across the community</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -270,28 +296,29 @@
         <div id="receiverFeed" class="feed-grid"></div>
       </section>
 
-      <!-- 6. DELIVERY DASHBOARD -->
+      <!-- 6. DELIVERY VOLUNTEER DASHBOARD -->
       <section id="view-delivery" class="hidden">
         <div class="banner banner-delivery">
           <div>
-            <h2>Delivery Partner Dashboard — Ravi Volunteer</h2>
-            <p style="font-size:13px; opacity:0.9;" data-i18n="delivSub">Live GPS Active • Real-time delivery tracking</p>
+            <h2 id="delivBannerTitle">Delivery Volunteer Dashboard</h2>
+            <p style="font-size:13px; opacity:0.9;" data-i18n="delivSub">Live GPS Active • Help deliver claimed meals to shelters</p>
           </div>
+          <span id="delivClaimedBadge" class="pill" style="background:rgba(255,255,255,0.22); color:#fff; font-size:13px; padding:6px 14px;">0 Claimed Foods Ready</span>
         </div>
         <div class="bento-split">
           <div style="display:flex; flex-direction:column; gap:14px;">
             <div id="delivActiveCard" class="card hidden" style="border-color:var(--emerald);">
-              <span class="pill">ACTIVE DELIVERY</span>
-              <h3 id="delivActiveTitle" style="margin:8px 0;">Chicken Biryani (50 meals)</h3>
+              <span class="pill" data-i18n="activeDeliv">ACTIVE DELIVERY</span>
+              <h3 id="delivActiveTitle" style="margin:8px 0;"></h3>
               <p id="delivActiveRoute" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></p>
               <span id="delivStagePill" class="pill orange">1. Heading to Pickup</span>
               <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
                 <button id="delivStageBtn" class="btn btn-primary btn-pill" onclick="advanceDelivery()">Arrived at Pickup</button>
-                <button class="btn btn-accent btn-pill" onclick="simulateRider()">Simulate Rider Movement</button>
+                <button class="btn btn-accent btn-pill" data-i18n="btnSimRider" onclick="simulateRider()">Simulate Rider Movement</button>
               </div>
             </div>
             <div class="card">
-              <h3 style="margin-bottom:10px;">Open Pickup Tasks</h3>
+              <h3 style="margin-bottom:10px;" data-i18n="openTasksTitle">Claimed Foods Open for Delivery</h3>
               <div id="delivOpenList" style="display:flex; flex-direction:column; gap:10px;"></div>
             </div>
           </div>
@@ -301,26 +328,46 @@
         </div>
       </section>
 
-      <!-- 7. ADMIN DASHBOARD -->
+      <!-- 7. ADMIN COMMAND CENTER -->
       <section id="view-admin" class="hidden">
         <div class="banner banner-admin">
           <div>
-            <h2>Admin Control Center — Asha Admin</h2>
-            <p style="font-size:13px; opacity:0.9;">Verify partners, track live rescues, and audit platform analytics</p>
+            <h2 id="adminBannerTitle">Admin Control Center</h2>
+            <p style="font-size:13px; opacity:0.9;" data-i18n="adminSub">Centralized real-time approvals, partner stats &amp; live activity</p>
           </div>
         </div>
         <div class="kpi-grid">
-          <div class="card"><div class="kpi-val" id="admMeals">0</div><div style="color:var(--muted); font-size:13px;">Total Meals Rescued</div></div>
-          <div class="card"><div class="kpi-val" id="admActive" style="color:var(--indigo);">0</div><div style="color:var(--muted); font-size:13px;">Active Deliveries</div></div>
-          <div class="card"><div class="kpi-val" id="admUsers">0</div><div style="color:var(--muted); font-size:13px;">Verified Partners</div></div>
-          <div class="card"><div class="kpi-val" id="admPending" style="color:var(--orange);">0</div><div style="color:var(--muted); font-size:13px;">Pending Approvals</div></div>
+          <div class="card kpi-card" onclick="showAdminSection('activity')"><div class="kpi-val" id="admMeals">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="admMeals">Total Meals Rescued</div></div>
+          <div class="card kpi-card" onclick="showAdminSection('activity')"><div class="kpi-val" id="admActive" style="color:var(--indigo);">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="admActive">Active Deliveries</div></div>
+          <div class="card kpi-card" onclick="showAdminSection('partners')"><div class="kpi-val" id="admUsers">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="admPartners">Verified Partners (Click for Details)</div></div>
+          <div class="card kpi-card" onclick="showAdminSection('approvals')"><div class="kpi-val" id="admPending" style="color:var(--orange);">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="admPending">Pending Approvals</div></div>
         </div>
-        <div class="card">
-          <h3 style="margin-bottom:10px;">User Approvals</h3>
+
+        <div class="tabs">
+          <button class="tab-btn active" id="admTabApprovals" data-i18n="tabApprovals" onclick="showAdminSection('approvals')">User Approvals</button>
+          <button class="tab-btn" id="admTabPartners" data-i18n="tabPartners" onclick="showAdminSection('partners')">Verified Partners &amp; Volunteers</button>
+          <button class="tab-btn" id="admTabActivity" data-i18n="tabActivity" onclick="showAdminSection('activity')">Live Activity Feed</button>
+        </div>
+
+        <div id="adm-sec-approvals" class="card">
+          <h3 style="margin-bottom:10px;" data-i18n="tabApprovals">User Approvals</h3>
           <table>
-            <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="adminUsersBody"></tbody>
           </table>
+        </div>
+
+        <div id="adm-sec-partners" class="card hidden">
+          <h3 style="margin-bottom:10px;" data-i18n="tabPartners">Verified Partners &amp; Volunteers</h3>
+          <table>
+            <thead><tr><th>Partner Name</th><th>Email</th><th>Role</th><th>Completed Deliveries</th><th>Status</th></tr></thead>
+            <tbody id="adminPartnersBody"></tbody>
+          </table>
+        </div>
+
+        <div id="adm-sec-activity" class="card hidden">
+          <h3 style="margin-bottom:10px;" data-i18n="tabActivity">Live Activity Feed</h3>
+          <div id="adminActivityList" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
       </section>
     </main>
@@ -334,7 +381,7 @@
       <button class="chip" onclick="toggleChat()">✕</button>
     </div>
     <div id="chatMsgs" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; max-height:240px; font-size:13px;">
-      <div class="card" data-i18n="aiGreet" style="padding:8px 12px; box-shadow:none;">Hi! Ask me how to donate, find nearby food, or check food-safety tips.</div>
+      <div class="card" data-i18n="aiGreet" style="padding:8px 12px; box-shadow:none;">Hi! Ask me anything in your language.</div>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
       <button class="chip" data-i18n="aiQ1" onclick="askBot(this.textContent)">Donate</button>
@@ -351,188 +398,323 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    let currentRole = 'donor', currentLang = 'en', donorFoodType = 'Vegetarian', map, riderPin, targetPin, routeLine, simTimer;
+    let currentRole = 'Donor', currentLang = 'en', isRegisterMode = false, currentUser = null;
+    let donorFoodType = 'Vegetarian', map, riderPin, targetPin, routeLine, simTimer;
     let activeTask = null, deliveryStage = 1, riderPos = [12.9716, 77.5946], roadWaypoints = [];
+    const chatHistory = [];
 
-    const state = JSON.parse(localStorage.getItem('sb_web_state') || 'null') || {
+    const state = {
       donations: [
-        { id: 1, name: 'Veg Pulao & Paneer Curry', type: 'Vegetarian', qty: 60, win: '7:00 PM - 9:00 PM', addr: 'MG Road, Bengaluru', dist: 1.4, status: 'Posted', receiver: '-' },
-        { id: 2, name: 'Chicken Biryani', type: 'Non-Vegetarian', qty: 50, win: '6:30 PM - 8:00 PM', addr: 'MG Road, Bengaluru', dist: 3.7, status: 'Claimed', receiver: 'Shanti Old Age Home' }
+        { id: 1, donorName: 'Grand Palace Hotel', name: 'Veg Pulao & Paneer Curry', type: 'Vegetarian', qty: 60, win: '7:00 PM - 9:00 PM', addr: 'MG Road, Bengaluru', dist: 1.4, status: 'Posted', receiver: '-', volunteer: '-' },
+        { id: 2, donorName: 'Grand Palace Hotel', name: 'Chicken Biryani', type: 'Non-Vegetarian', qty: 50, win: '6:30 PM - 8:00 PM', addr: 'MG Road, Bengaluru', dist: 3.7, status: 'Claimed', receiver: 'Shanti Old Age Home', volunteer: '-' }
       ],
       users: [
-        { name: 'Grand Palace Hotel', role: 'Donor', status: 'APPROVED' },
-        { name: 'Shanti Old Age Home', role: 'Receiver', status: 'APPROVED' },
-        { name: 'Balaji Anath Ashram', role: 'Receiver', status: 'PENDING' },
-        { name: 'Ravi Volunteer', role: 'Delivery Partner', status: 'APPROVED' }
+        { id: 1, name: 'Asha Admin', email: 'admin@sharebite.org', role: 'Admin', status: 'APPROVED', completed_deliveries: 0 },
+        { id: 2, name: 'Grand Palace Hotel', email: 'donor1@sharebite.org', role: 'Donor', status: 'APPROVED', completed_deliveries: 0 },
+        { id: 3, name: 'Shanti Old Age Home', email: 'receiver1@sharebite.org', role: 'Receiver', status: 'APPROVED', completed_deliveries: 0 },
+        { id: 4, name: 'Balaji Anath Ashram', email: 'receiver2@sharebite.org', role: 'Receiver', status: 'PENDING', completed_deliveries: 0 },
+        { id: 5, name: 'Ravi Volunteer', email: 'delivery1@sharebite.org', role: 'Delivery Volunteer', status: 'APPROVED', completed_deliveries: 2 }
       ]
     };
-    function save() { localStorage.setItem('sb_web_state', JSON.stringify(state)); }
 
-    async function syncFromNeon() {
-      try {
-        const [dRes, uRes] = await Promise.all([fetch('/api/donations'), fetch('/api/users')]);
-        if (dRes.ok) {
-          const rows = await dRes.json();
-          state.donations = rows.map(r => ({
-            id: r.id, name: r.name, type: r.food_type, qty: r.qty,
-            win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status, receiver: r.receiver
-          }));
-        }
-        if (uRes.ok) {
-          state.users = await uRes.json();
-        }
-        save();
-      } catch (_) {}
-    }
-    syncFromNeon();
+    const LANG_DICT = {
+      en: {
+        darkMode: 'Dark Mode', logout: 'Logout', heroBadge: 'RESCUE FOOD • FEED HOPE', roleTitle: 'Choose Your Role', tagline: 'No food wasted, no one hungry',
+        rDonor: 'Donor', rDonorDesc: 'Hotels, restaurants, caterers, function halls & households',
+        rReceiver: 'Receiver', rReceiverDesc: 'Old age homes, orphanages, NGOs & community kitchens',
+        rVol: 'Delivery Volunteer', rVolDesc: 'Community volunteers helping deliver surplus meals',
+        rAdmin: 'Admin', rAdminDesc: 'Verify accounts, monitor donations & view impact',
+        loginSub: 'Sign in or create your ShareBite account', lblName: 'Full Name / Organization', lblEmail: 'Email', lblPass: 'Password',
+        btnLogin: 'Login', btnRegister: 'Register', btnDemo: '⚡ Demo Login (Auto-Fill)', btnBack: 'Back',
+        donorSub: 'Post surplus food & see live community food drops in real time', tabPost: 'Post Surplus Food', tabCommunity: 'Community & My Drops',
+        menuHead: "What's on the menu?", lblFoodName: 'Food Name', lblServings: 'Quantity (Servings)', lblWindow: 'Pickup Window', lblAddress: 'Pickup Address',
+        safetyCheck: 'Food is freshly prepared, hygienic & safe to eat', btnPostFood: 'Post Surplus Food', livePreview: 'LIVE DROP PREVIEW', estImpact: 'ESTIMATED IMPACT',
+        kpiDrops: 'Total Community Drops', kpiServ: 'Servings Shared', kpiClaimed: 'Meals Claimed',
+        thFood: 'Food', thDonor: 'Posted By', thServ: 'Servings', thStatus: 'Status', thClaimedBy: 'Claimed By',
+        recSub: 'Browse live surplus food drops posted across the community', delivSub: 'Live GPS Active • Help deliver claimed meals to shelters',
+        activeDeliv: 'ACTIVE DELIVERY', btnSimRider: 'Simulate Rider Movement', openTasksTitle: 'Claimed Foods Open for Delivery',
+        adminSub: 'Centralized real-time approvals, partner stats & live activity', admMeals: 'Total Meals Rescued', admActive: 'Active Deliveries',
+        admPartners: 'Verified Partners (Click for Details)', admPending: 'Pending Approvals',
+        tabApprovals: 'User Approvals', tabPartners: 'Verified Partners & Volunteers', tabActivity: 'Live Activity Feed',
+        aiTitle: 'ShareBite AI Assistant', aiGreet: 'Hi! Ask me anything in your language.', aiQ1: 'Donate', aiQ2: 'Find food', aiQ3: 'Safety', send: 'Send', aiPh: 'Ask anything...'
+      },
+      hi: {
+        darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
+        rDonor: 'दाता (Donor)', rDonorDesc: 'होटल, रेस्तरां, कैटरर्स, समारोह हॉल और घर',
+        rReceiver: 'प्राप्तकर्ता (Receiver)', rReceiverDesc: 'वृद्धाश्रम, अनाथालय, एनजीओ और सामुदायिक रसोई',
+        rVol: 'डिलीवरी स्वयंसेवक', rVolDesc: 'भोजन पहुँचाने वाले सामुदायिक स्वयंसेवक',
+        rAdmin: 'एडमिन', rAdminDesc: 'खातों का सत्यापन और प्रभाव रिपोर्ट देखें',
+        loginSub: 'साइन इन करें या नया खाता बनाएँ', lblName: 'पूरा नाम / संस्था', lblEmail: 'ईमेल', lblPass: 'पासवर्ड',
+        btnLogin: 'लॉगिन करें', btnRegister: 'पंजीकरण करें', btnDemo: '⚡ डेमो लॉगिन', btnBack: 'वापस',
+        donorSub: 'अतिरिक्त भोजन पोस्ट करें और लाइव कम्युनिटी ड्रॉप्स देखें', tabPost: 'अतिरिक्त भोजन पोस्ट करें', tabCommunity: 'कम्युनिटी और मेरे ड्रॉप्स',
+        menuHead: 'मेनू में क्या है?', lblFoodName: 'भोजन का नाम', lblServings: 'मात्रा (लोगों के लिए)', lblWindow: 'पिकअप समय', lblAddress: 'पिकअप पता',
+        safetyCheck: 'भोजन ताज़ा, स्वच्छ और खाने के लिए सुरक्षित है', btnPostFood: 'भोजन पोस्ट करें', livePreview: 'लाइव पूर्वावलोकन', estImpact: 'अनुमानित प्रभाव',
+        kpiDrops: 'कुल ड्रॉप्स', kpiServ: 'कुल भोजन', kpiClaimed: 'क्लेम किए गए',
+        thFood: 'भोजन', thDonor: 'दाता', thServ: 'मात्रा', thStatus: 'स्थिति', thClaimedBy: 'प्राप्तकर्ता',
+        recSub: 'समुदाय में उपलब्ध ताज़ा अतिरिक्त भोजन देखें', delivSub: 'लाइव जीपीएस सक्रिय • आश्रयों तक भोजन पहुँचाएँ',
+        activeDeliv: 'सक्रिय डिलीवरी', btnSimRider: 'राइडर मूवमेंट सिमुलेट करें', openTasksTitle: 'डिलीवरी के लिए क्लेम किए गए भोजन',
+        adminSub: 'केंद्रीकृत रीयल-टाइम स्वीकृति और लाइव गतिविधि', admMeals: 'बचाए गए कुल भोजन', admActive: 'सक्रिय डिलीवरी',
+        admPartners: 'सत्यापित पार्टनर्स (विवरण देखें)', admPending: 'लंबित स्वीकृतियाँ',
+        tabApprovals: 'उपयोगकर्ता स्वीकृति', tabPartners: 'सत्यापित पार्टनर्स और स्वयंसेवक', tabActivity: 'लाइव गतिविधि फ़ीड',
+        aiTitle: 'ShareBite AI सहायक', aiGreet: 'नमस्ते! अपनी भाषा में कुछ भी पूछें।', aiQ1: 'दान करें', aiQ2: 'भोजन खोजें', aiQ3: 'सुरक्षा', send: 'भेजें', aiPh: 'कुछ भी पूछें...'
+      },
+      kn: {
+        darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
+        rDonor: 'ದಾನಿ', rDonorDesc: 'ಹೋಟೆಲ್‌ಗಳು, ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು ಮತ್ತು ಮನೆಗಳು',
+        rReceiver: 'ಸ್ವೀಕರಿಸುವವರು', rReceiverDesc: 'ವೃದ್ಧಾಶ್ರಮಗಳು, ಅನಾಥಾಶ್ರಮಗಳು ಮತ್ತು ಎನ್‌ಜಿಒಗಳು',
+        rVol: 'ಡೆಲಿವರಿ ಸ್ವಯಂಸೇವಕ', rVolDesc: 'ಆಹಾರ ತಲುಪಿಸುವ ಸ್ವಯಂಸೇವಕರು',
+        rAdmin: 'ನಿರ್ವಾಹಕ (Admin)', rAdminDesc: 'ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವರದಿ ನೋಡಿ',
+        loginSub: 'ಲಾಗಿನ್ ಮಾಡಿ ಅಥವಾ ನೋಂದಾಯಿಸಿ', lblName: 'ಪೂರ್ಣ ಹೆಸರು', lblEmail: 'ಇಮೇಲ್', lblPass: 'ಪಾಸ್‌ವರ್ಡ್',
+        btnLogin: 'ಲಾಗಿನ್', btnRegister: 'ನೋಂದಣಿ', btnDemo: '⚡ ಡೆಮೊ ಲಾಗಿನ್', btnBack: 'ಹಿಂದೆ',
+        donorSub: 'ಹೆಚ್ಚುವರಿ ಆಹಾರ ಪೋಸ್ಟ್ ಮಾಡಿ ಮತ್ತು ಲೈವ್ ಪಟ್ಟಿ ನೋಡಿ', tabPost: 'ಆಹಾರ ಪೋಸ್ಟ್ ಮಾಡಿ', tabCommunity: 'ಸಮುದಾಯ ಪೋಸ್ಟ್‌ಗಳು',
+        menuHead: 'ಮೆನುವಿನಲ್ಲಿ ಏನಿದೆ?', lblFoodName: 'ಆಹಾರದ ಹೆಸರು', lblServings: 'ಪ್ರಮಾಣ', lblWindow: 'ಪಿಕಪ್ ಸಮಯ', lblAddress: 'ಪಿಕಪ್ ವಿಳಾಸ',
+        safetyCheck: 'ಆಹಾರ ತಾಜಾ ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿದೆ', btnPostFood: 'ಪೋಸ್ಟ್ ಮಾಡಿ', livePreview: 'ಲೈವ್ ಪೂರ್ವವೀಕ್ಷಣೆ', estImpact: 'ಪ್ರಭಾವ',
+        kpiDrops: 'ಒಟ್ಟು ಪೋಸ್ಟ್‌ಗಳು', kpiServ: 'ಹಂಚಿದ ಊಟ', kpiClaimed: 'ಕ್ಲೈಮ್ ಆದವು',
+        thFood: 'ಆಹಾರ', thDonor: 'ದಾನಿ', thServ: 'ಪ್ರಮಾಣ', thStatus: 'ಸ್ಥಿತಿ', thClaimedBy: 'ಸ್ವೀಕರಿಸಿದವರು',
+        recSub: 'ಹತ್ತಿರದ ಹೆಚ್ಚುವರಿ ಆಹಾರವನ್ನು ನೋಡಿ', delivSub: 'ಲೈವ್ ಜಿಪಿಎಸ್ • ಆಹಾರ ತಲುಪಿಸಲು ಸಹಾಯ ಮಾಡಿ',
+        activeDeliv: 'ಸಕ್ರಿಯ ಡೆಲಿವರಿ', btnSimRider: 'ಸಂಚಾರ ಸಿಮುಲೇಟ್ ಮಾಡಿ', openTasksTitle: 'ಡೆಲಿವರಿಗೆ ಸಿದ್ಧವಿರುವ ಆಹಾರ',
+        adminSub: 'ಕೇಂದ್ರೀಕೃತ ನೈಜ-ಸಮಯದ ಅನುಮೋದನೆಗಳು', admMeals: 'ಉಳಿಸಿದ ಊಟಗಳು', admActive: 'ಸಕ್ರಿಯ ಡೆಲಿವರಿಗಳು',
+        admPartners: 'ಪರಿಶೀಲಿಸಿದ ಪಾಲುದಾರರು', admPending: 'ಬಾಕಿ ಅನುಮೋದನೆಗಳು',
+        tabApprovals: 'ಅನುಮೋದನೆಗಳು', tabPartners: 'ಪರಿಶೀಲಿಸಿದ ಪಾಲುದಾರರು', tabActivity: 'ಲೈವ್ ಚಟುವಟಿಕೆ',
+        aiTitle: 'ShareBite AI ಸಹಾಯಕ', aiGreet: 'ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ.', aiQ1: 'ದಾನ', aiQ2: 'ಆಹಾರ ಹುಡುಕಿ', aiQ3: 'ಸುರಕ್ಷತೆ', send: 'ಕಳುಹಿಸಿ', aiPh: 'ಏನಾದರೂ ಕೇಳಿ...'
+      },
+      te: {
+        darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
+        rDonor: 'దాత', rDonorDesc: 'హోటళ్ళు, రెస్టారెంట్లు & గృహాలు',
+        rReceiver: 'స్వీకర్త', rReceiverDesc: 'వృద్ధాశ్రమాలు, అనాథాశ్రమాలు & NGO లు',
+        rVol: 'డెలివరీ వాలంటీర్', rVolDesc: 'ఆహారం అందించే వాలంటీర్లు',
+        rAdmin: 'అడ్మిన్', rAdminDesc: 'ఖాతాలను ధృవీకరించండి',
+        loginSub: 'సైన్ ఇన్ లేదా నమోదు చేయండి', lblName: 'పూర్తి పేరు', lblEmail: 'ఇమెయిల్', lblPass: 'పాస్‌వర్డ్',
+        btnLogin: 'లాగిన్', btnRegister: 'నమోదు', btnDemo: '⚡ డెమో లాగిన్', btnBack: 'వెనక్కి',
+        donorSub: 'మిగులు ఆహారం పోస్ట్ చేయండి', tabPost: 'ఆహారం పోస్ట్ చేయండి', tabCommunity: 'కమ్యూనిటీ డ్రాప్స్',
+        menuHead: 'మెనూలో ఏముంది?', lblFoodName: 'ఆహారం పేరు', lblServings: 'పరిమాణం', lblWindow: 'పికప్ సమయం', lblAddress: 'పికప్ చిరునామా',
+        safetyCheck: 'ఆహారం తాజాగా మరియు సురక్షితంగా ఉంది', btnPostFood: 'పోస్ట్ చేయండి', livePreview: 'లైవ్ ప్రివ్యూ', estImpact: 'ప్రభావం',
+        kpiDrops: 'మొత్తం డ్రాప్స్', kpiServ: 'పంచుకున్న భోజనం', kpiClaimed: 'క్లెయిమ్ అయినవి',
+        thFood: 'ఆహారం', thDonor: 'దాత', thServ: 'పరిమాణం', thStatus: 'స్థితి', thClaimedBy: 'స్వీకర్త',
+        recSub: 'సమీపంలోని మిగులు ఆహారాన్ని చూడండి', delivSub: 'లైవ్ GPS • భోజనం అందించండి',
+        activeDeliv: 'యాక్టివ్ డెలివరీ', btnSimRider: 'సిమ్యులేట్ చేయండి', openTasksTitle: 'డెలివరీకి సిద్ధంగా ఉన్న ఆహారం',
+        adminSub: 'రియల్-టైమ్ ఆమోదాలు & గణాంకాలు', admMeals: 'కాపాడిన భోజనం', admActive: 'యాక్టివ్ డెలివరీలు',
+        admPartners: 'ధృవీకరించిన భాగస్వాములు', admPending: 'పెండింగ్ ఆమోదాలు',
+        tabApprovals: 'ఆమోదాలు', tabPartners: 'ధృవీకరించిన భాగస్వాములు', tabActivity: 'లైవ్ యాక్టివిటీ',
+        aiTitle: 'ShareBite AI సహాయకుడు', aiGreet: 'నమస్కారం! మీ భాషలో అడగండి.', aiQ1: 'దానం', aiQ2: 'ఆహారం', aiQ3: 'భద్రత', send: 'పంపండి', aiPh: 'ఏదైనా అడగండి...'
+      },
+      ta: {
+        darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
+        rDonor: 'நன்கொடையாளர்', rDonorDesc: 'ஹோட்டல்கள், உணவகங்கள் & வீடுகள்',
+        rReceiver: 'பெறுநர்', rReceiverDesc: 'முதியோர் இல்லங்கள் & NGOக்கள்',
+        rVol: 'டெலிவரி தன்னார்வலர்', rVolDesc: 'உணவு வழங்கும் தன்னார்வலர்கள்',
+        rAdmin: 'நிர்வாகி', rAdminDesc: 'கணக்குகளை சரிபார்க்கவும்',
+        loginSub: 'உள்நுழையவும் அல்லது பதிவு செய்யவும்', lblName: 'முழு பெயர்', lblEmail: 'மின்னஞ்சல்', lblPass: 'கடவுச்சொல்',
+        btnLogin: 'உள்நுழைக', btnRegister: 'பதிவு செய்க', btnDemo: '⚡ டெமோ உள்நுழைவு', btnBack: 'பின்',
+        donorSub: 'மிஞ்சிய உணவை பதிவிடவும்', tabPost: 'உணவு பதிவிடு', tabCommunity: 'சமூக பதிவுகள்',
+        menuHead: 'மெனுவில் என்ன?', lblFoodName: 'உணவு பெயர்', lblServings: 'அளவு', lblWindow: 'நேரம்', lblAddress: 'முகவரி',
+        safetyCheck: 'உணவு புதியது மற்றும் பாதுகாப்பானது', btnPostFood: 'பதிவிடு', livePreview: 'நேரடி முன்னோட்டம்', estImpact: 'தாக்கம்',
+        kpiDrops: 'மொத்த பதிவுகள்', kpiServ: 'பகிர்ந்த உணவு', kpiClaimed: 'பெறப்பட்டவை',
+        thFood: 'உணவு', thDonor: 'நன்கொடையாளர்', thServ: 'அளவு', thStatus: 'நிலை', thClaimedBy: 'பெறுநர்',
+        recSub: 'அருகிலுள்ள உணவைப் பார்க்கவும்', delivSub: 'நேரடி GPS • உணவு வழங்கவும்',
+        activeDeliv: 'செயலில் டெலிவரி', btnSimRider: 'இயக்கத்தை சோதிக்கவும்', openTasksTitle: 'டெலிவரிக்கு தயாரான உணவுகள்',
+        adminSub: 'நேரலை ஒப்புதல்கள் & அறிக்கைகள்', admMeals: 'காக்கப்பட்ட உணவுகள்', admActive: 'செயலில் டெலிவரிகள்',
+        admPartners: 'சரிபார்க்கப்பட்டவர்கள்', admPending: 'நிலுவையில் உள்ளவை',
+        tabApprovals: 'ஒப்புதல்கள்', tabPartners: 'சரிபார்க்கப்பட்டவர்கள்', tabActivity: 'நேரலை செயல்பாடு',
+        aiTitle: 'ShareBite AI உதவியாளர்', aiGreet: 'வணக்கம்! உங்கள் மொழியில் கேளுங்கள்.', aiQ1: 'தானம்', aiQ2: 'உணவு', aiQ3: 'பாதுகாப்பு', send: 'அனுப்பு', aiPh: 'எதையும் கேளுங்கள்...'
+      },
+      mr: {
+        darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
+        rDonor: 'दाता', rDonorDesc: 'हॉटेल्स, रेस्टॉरंट्स आणि घरे',
+        rReceiver: 'प्राप्तकर्ता', rReceiverDesc: 'वृद्धाश्रम, अनाथालये आणि संस्था',
+        rVol: 'डिलिव्हरी स्वयंसेवक', rVolDesc: 'अन्न पोहोचवणारे स्वयंसेवक',
+        rAdmin: 'अ‍ॅडमिन', rAdminDesc: 'खाती तपासा आणि अहवाल पहा',
+        loginSub: 'लॉगिन करा किंवा नवीन खाते तयार करा', lblName: 'पूर्ण नाव', lblEmail: 'ईमेल', lblPass: 'पासवर्ड',
+        btnLogin: 'लॉगिन करा', btnRegister: 'नोंदणी करा', btnDemo: '⚡ डेमो लॉगिन', btnBack: 'मागे',
+        donorSub: 'उरलेले अन्न पोस्ट करा आणि लाईव्ह ड्रॉप्स पहा', tabPost: 'अन्न पोस्ट करा', tabCommunity: 'कम्युनिटी ड्रॉप्स',
+        menuHead: 'मेनूमध्ये काय आहे?', lblFoodName: 'अन्नाचे नाव', lblServings: 'प्रमाण', lblWindow: 'पिकअप वेळ', lblAddress: 'पिकअप पत्ता',
+        safetyCheck: 'अन्न ताजे आणि सुरक्षित आहे', btnPostFood: 'पोस्ट करा', livePreview: 'लाईव्ह प्रिव्ह्यू', estImpact: 'प्रभाव',
+        kpiDrops: 'एकूण ड्रॉप्स', kpiServ: 'वाटलेले जेवण', kpiClaimed: 'क्लेम केलेले',
+        thFood: 'अन्न', thDonor: 'दाता', thServ: 'प्रमाण', thStatus: 'स्थिती', thClaimedBy: 'प्राप्तकर्ता',
+        recSub: 'जवळचे अतिरिक्त अन्न पहा', delivSub: 'लाईव्ह GPS • अन्न पोहोचवा',
+        activeDeliv: 'सक्रिय डिलिव्हरी', btnSimRider: 'सिम्युलेट करा', openTasksTitle: 'डिलिव्हरीसाठी तयार अन्न',
+        adminSub: 'रिअल-टाइम मंजुरी आणि लाईव्ह अ‍ॅक्टिव्हिटी', admMeals: 'वाचवलेले जेवण', admActive: 'सक्रिय डिलिव्हरी',
+        admPartners: 'सत्यापित पार्टनर्स', admPending: 'प्रलंबित मंजुरी',
+        tabApprovals: 'मंजुरी', tabPartners: 'सत्यापित पार्टनर्स', tabActivity: 'लाईव्ह अ‍ॅक्टिव्हिटी',
+        aiTitle: 'ShareBite AI सहाय्यक', aiGreet: 'नमस्कार! तुमच्या भाषेत काहीही विचारा.', aiQ1: 'अन्नदान', aiQ2: 'अन्न शोधा', aiQ3: 'सुरक्षा', send: 'पाठवा', aiPh: 'काहीही विचारा...'
+      }
+    };
 
     function toast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2400);
+      setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
-    // Splash
+    // Splash -> Language Picker
     let prog = 0;
     const splashTimer = setInterval(() => {
-      prog += 5;
-      document.getElementById('splashBar').style.width = prog + '%';
+      prog += 6;
+      document.getElementById('splashBar').style.width = Math.min(100, prog) + '%';
       if (prog >= 100) skipSplash();
     }, 150);
+
     function skipSplash() {
       clearInterval(splashTimer);
       document.getElementById('view-splash').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('fabAi').classList.remove('hidden');
+      hideAllViews();
+      document.getElementById('view-lang').classList.remove('hidden');
     }
 
-    function hideAllViews() {
-      ['roles','login','donor','receiver','delivery','admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+    function pickInitialLang(code) {
+      document.getElementById('langSelect').value = code;
+      changeLang(code);
+      goRoleSelection();
     }
-    function goRoleSelection() {
-      hideAllViews();
-      document.getElementById('view-roles').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      document.getElementById('topWelcome').textContent = '';
-    }
-    function openLogin(role) {
-      currentRole = role;
-      hideAllViews();
-      document.getElementById('view-login').classList.remove('hidden');
-      const titles = { donor: 'Donor Login', receiver: 'Receiver Login', delivery: 'Delivery Person Login', admin: 'Admin Login' };
-      const classes = { donor: 'banner-donor', receiver: 'banner-receiver', delivery: 'banner-delivery', admin: 'banner-admin' };
-      document.getElementById('loginTitle').textContent = titles[role];
-      document.getElementById('loginBanner').className = 'banner ' + classes[role];
-    }
-    function demoLogin() {
-      document.getElementById('loginEmail').value = currentRole + '1@sharebite.org';
-      document.getElementById('loginPass').value = 'ShareBite@123';
-      doLogin();
-    }
-    function doLogin() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value;
-      const err = document.getElementById('loginError');
-      if (!email || !email.includes('@')) {
-        err.textContent = 'Please enter a valid email address.';
-        err.classList.remove('hidden');
-        return;
-      }
-      if (!pass || pass.length < 6) {
-        err.textContent = 'Password must be at least 6 characters.';
-        err.classList.remove('hidden');
-        return;
-      }
-      err.classList.add('hidden');
-      hideAllViews();
-      document.getElementById('view-' + currentRole).classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
-      document.getElementById('topWelcome').textContent = '• Signed in (' + currentRole.toUpperCase() + ')';
-      toast('Welcome to ShareBite!');
-      if (currentRole === 'donor') { renderDonorHistory(); updateDonorPreview(); }
-      if (currentRole === 'receiver') renderReceiver();
-      if (currentRole === 'delivery') { renderDelivery(); initDeliveryMap(); }
-      if (currentRole === 'admin') renderAdmin();
-    }
-    function logout() { goRoleSelection(); }
-    function toggleDarkMode() { document.body.classList.toggle('dark'); }
-
-    const LANG_DICT = {
-      en: {
-        role: 'Choose Your Role', tag: 'No food wasted, no one hungry', d: 'Donor', dd: 'Hotels, restaurants, caterers, function halls & households', r: 'Receiver', rd: 'Old age homes, orphanages, NGOs & community kitchens', v: 'Delivery Partner', vd: 'Volunteer riders helping deliver surplus meals', a: 'Admin', ad: 'Verify accounts, monitor donations & view impact',
-        darkMode: 'Dark Mode', logout: 'Logout', delivSub: 'Live GPS Active • Real-time delivery tracking',
-        aiTitle: 'ShareBite AI Assistant', aiGreet: 'Hi! Ask me how to donate, find nearby food, or check food-safety tips.',
-        aiQ1: 'Donate', aiQ2: 'Find food', aiQ3: 'Safety', send: 'Send', aiPh: 'Ask anything...',
-        ansDonate: 'Choose Donor, enter food details, tick the safety check, and click Post Surplus Food.',
-        ansNear: 'Open Receiver to browse nearby surplus food drops and claim in one click.',
-        ansSafety: 'Keep hot food above 60°C or chilled below 5°C in clean covered containers.'
-      },
-      hi: {
-        role: 'अपनी भूमिका चुनें', tag: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे', d: 'दाता (Donor)', dd: 'होटल, रेस्तरां, कैटरर्स, समारोह हॉल और घर', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालय, एनजीओ और सामुदायिक रसोई', v: 'डिलीवरी पार्टनर', vd: 'भोजन पहुँचाने वाले स्वयंसेवक', a: 'एडमिन', ad: 'खातों का सत्यापन और प्रभाव रिपोर्ट देखें',
-        darkMode: 'डार्क मोड', logout: 'लॉगआउट', delivSub: 'लाइव जीपीएस सक्रिय • रीयल-टाइम डिलीवरी ट्रैकिंग',
-        aiTitle: 'ShareBite AI सहायक', aiGreet: 'नमस्ते! मुझसे भोजन दान करने, पास का भोजन खोजने या सुरक्षा टिप्स के बारे में पूछें।',
-        aiQ1: 'दान करें', aiQ2: 'भोजन खोजें', aiQ3: 'सुरक्षा', send: 'भेजें', aiPh: 'कुछ भी पूछें...',
-        ansDonate: 'दाता चुनें, भोजन का विवरण भरें, सुरक्षा चेकबॉक्स चुनें और पोस्ट करें।',
-        ansNear: 'पास के अतिरिक्त भोजन को देखने और क्लेम करने के लिए प्राप्तकर्ता खोलें।',
-        ansSafety: 'गर्म भोजन को 60°C से ऊपर या ठंडे भोजन को 5°C से नीचे साफ ढके हुए बर्तनों में रखें।'
-      },
-      kn: {
-        role: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tag: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ', d: 'ದಾನಿ (Donor)', dd: 'ಹೋಟೆಲ್‌ಗಳು, ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು, ಕ್ಯಾಟರರ್‌ಗಳು ಮತ್ತು ಮನೆಗಳು', r: 'ಸ್ವೀಕರಿಸುವವರು (Receiver)', rd: 'ವೃದ್ಧಾಶ್ರಮಗಳು, ಅನಾಥಾಶ್ರಮಗಳು ಮತ್ತು ಎನ್‌ಜಿಒಗಳು', v: 'ಡೆಲಿವರಿ ಪಾಲುದಾರ', vd: 'ಆಹಾರ ತಲುಪಿಸುವ ಸ್ವಯಂಸೇವಕರು', a: 'ನಿರ್ವಾಹಕ (Admin)', ad: 'ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವರದಿಗಳನ್ನು ನೋಡಿ',
-        darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', delivSub: 'ಲೈವ್ ಜಿಪಿಎಸ್ ಸಕ್ರಿಯ • ನೇರ ಡೆಲಿವರಿ ಟ್ರ್ಯಾಕಿಂಗ್',
-        aiTitle: 'ShareBite AI ಸಹಾಯಕ', aiGreet: 'ನಮಸ್ಕಾರ! ಆಹಾರ ದಾನ, ಹತ್ತಿರದ ಆಹಾರ ಅಥವಾ ಸುರಕ್ಷತಾ ಸಲಹೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ.',
-        aiQ1: 'ದಾನ', aiQ2: 'ಆಹಾರ ಹುಡುಕಿ', aiQ3: 'ಸುರಕ್ಷತೆ', send: 'ಕಳುಹಿಸಿ', aiPh: 'ಏನಾದರೂ ಕೇಳಿ...',
-        ansDonate: 'ದಾನಿ ಆಯ್ಕೆಮಾಡಿ, ಆಹಾರದ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಪೋಸ್ಟ್ ಮಾಡಿ.',
-        ansNear: 'ಹತ್ತಿರದ ಆಹಾರವನ್ನು ನೋಡಲು ಸ್ವೀಕರಿಸುವವರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ.',
-        ansSafety: 'ಬಿಸಿ ಆಹಾರವನ್ನು 60°C ಮೇಲ್ಪಟ್ಟು ಅಥವಾ ತಂಪಾದ ಆಹಾರವನ್ನು 5°C ಕೆಳಗೆ ಸ್ವಚ್ಛ ಪಾತ್ರೆಗಳಲ್ಲಿ ಇಡಿ.'
-      },
-      te: {
-        role: 'మీ పాత్రను ఎంచుకోండి', tag: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు', d: 'దాత (Donor)', dd: 'హోటళ్ళు, రెస్టారెంట్లు, క్యాటరర్లు & గృహాలు', r: 'స్వీకర్త (Receiver)', rd: 'వృద్ధాశ్రమాలు, అనాథాశ్రమాలు & NGO లు', v: 'డెలివరీ భాగస్వామి', vd: 'ఆహారం అందించే వాలంటీర్లు', a: 'అడ్మిన్', ad: 'ఖాతాలను ధృవీకరించండి మరియు నివేదికలు చూడండి',
-        darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', delivSub: 'లైవ్ GPS యాక్టివ్ • రియల్-టైమ్ డెలివరీ ట్రాకింగ్',
-        aiTitle: 'ShareBite AI సహాయకుడు', aiGreet: 'నమస్కారం! ఆహార దానం, సమీప ఆహారం లేదా భద్రతా చిట్కాల గురించి అడగండి.',
-        aiQ1: 'దానం', aiQ2: 'ఆహారం', aiQ3: 'భద్రత', send: 'పంపండి', aiPh: 'ఏదైనా అడగండి...',
-        ansDonate: 'దాతను ఎంచుకుని, ఆహార వివరాలను నమోదు చేసి పోస్ట్ చేయండి.',
-        ansNear: 'సమీపంలోని ఆహారాన్ని చూడటానికి స్వీకర్తను తెరవండి.',
-        ansSafety: 'వేడి ఆహారాన్ని 60°C పైన లేదా చల్లని ఆహారాన్ని 5°C లోపు శుభ్రమైన పాత్రలలో ఉంచండి.'
-      },
-      ta: {
-        role: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tag: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது', d: 'நன்கொடையாளர் (Donor)', dd: 'ஹோட்டல்கள், உணவகங்கள், கேட்டரர்கள் & வீடுகள்', r: 'பெறுநர் (Receiver)', rd: 'முதியோர் இல்லங்கள், அனாதை இல்லங்கள் & NGOக்கள்', v: 'டெலிவரி கூட்டாளர்', vd: 'உணவு வழங்கும் தன்னார்வலர்கள்', a: 'நிர்வாகி (Admin)', ad: 'கணக்குகளை சரிபார்த்து அறிக்கைகளைப் பார்க்கவும்',
-        darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', delivSub: 'நேரடி GPS செயலில் • நிகழ்நேர டெலிவரி கண்காணிப்பு',
-        aiTitle: 'ShareBite AI உதவியாளர்', aiGreet: 'வணக்கம்! உணவு தானம், அருகிலுள்ள உணவு அல்லது பாதுகாப்பு குறிப்புகளைக் கேளுங்கள்.',
-        aiQ1: 'தானம்', aiQ2: 'உணவு தேடு', aiQ3: 'பாதுகாப்பு', send: 'அனுப்பு', aiPh: 'எதையும் கேளுங்கள்...',
-        ansDonate: 'நன்கொடையாளரைத் தேர்ந்தெடுத்து உணவு விவரங்களைப் பதிவிடவும்.',
-        ansNear: 'அருகிலுள்ள உணவைப் பெற பெறுநர் பக்கத்தைத் திறக்கவும்.',
-        ansSafety: 'சூடான உணவை 60°C க்கு மேல் அல்லது குளிர்ந்த உணவை 5°C க்கு கீழ் மூடிய பாத்திரங்களில் வைக்கவும்.'
-      },
-      mr: {
-        role: 'तुमची भूमिका निवडा', tag: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये', d: 'दाता (Donor)', dd: 'हॉटेल्स, रेस्टॉरंट्स, केटरर्स आणि घरे', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालये, स्वयंसेवी संस्था', v: 'डिलिव्हरी पार्टनर', vd: 'अन्न पोहोचवणारे स्वयंसेवक', a: 'अ‍ॅडमिन', ad: 'खाती तपासा आणि अहवाल पहा',
-        darkMode: 'डार्क मोड', logout: 'लॉगआउट', delivSub: 'लाइव्ह GPS सक्रिय • रिअल-टाइम डिलिव्हरी ट्रॅकिंग',
-        aiTitle: 'ShareBite AI सहाय्यक', aiGreet: 'नमस्कार! अन्नदान, जवळचे अन्न किंवा अन्न सुरक्षा टिप्स बद्दल विचारा.',
-        aiQ1: 'अन्नदान', aiQ2: 'अन्न शोधा', aiQ3: 'सुरक्षा', send: 'पाठवा', aiPh: 'काहीही विचारा...',
-        ansDonate: 'दाता निवडा, अन्नाचा तपशील भरा आणि पोस्ट करा.',
-        ansNear: 'जवळचे अतिरिक्त अन्न पाहण्यासाठी प्राप्तकर्ता उघडा.',
-        ansSafety: 'गरम अन्न 60°C पेक्षा जास्त किंवा थंड अन्न 5°C पेक्षा कमी तापमानात स्वच्छ डब्यात ठेवा.'
-      }
-    };
 
     function changeLang(code) {
       currentLang = code || 'en';
       const t = LANG_DICT[currentLang] || LANG_DICT.en;
-      document.getElementById('lblChooseRole').textContent = t.role;
-      document.getElementById('lblTagline').textContent = t.tag;
-      document.getElementById('lblDonor').textContent = t.d;
-      document.getElementById('lblDonorDesc').textContent = t.dd;
-      document.getElementById('lblReceiver').textContent = t.r;
-      document.getElementById('lblReceiverDesc').textContent = t.rd;
-      document.getElementById('lblDelivery').textContent = t.v;
-      document.getElementById('lblDeliveryDesc').textContent = t.vd;
-      document.getElementById('lblAdmin').textContent = t.a;
-      document.getElementById('lblAdminDesc').textContent = t.ad;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
         if (t[k]) el.textContent = t[k];
       });
       document.getElementById('chatInput').placeholder = t.aiPh;
     }
+
+    function hideAllViews() {
+      ['lang','roles','login','donor','receiver','delivery','admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+    }
+
+    function goRoleSelection() {
+      hideAllViews();
+      document.getElementById('view-roles').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('topWelcome').textContent = '';
+    }
+
+    function openLogin(role) {
+      currentRole = role;
+      isRegisterMode = false;
+      updateAuthModeUI();
+      hideAllViews();
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('loginError').classList.add('hidden');
+      const classes = { Donor: 'banner-donor', Receiver: 'banner-receiver', 'Delivery Volunteer': 'banner-delivery', Admin: 'banner-admin' };
+      document.getElementById('loginBanner').className = 'banner ' + (classes[role] || 'banner-donor');
+    }
+
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      updateAuthModeUI();
+    }
+
+    function updateAuthModeUI() {
+      const t = LANG_DICT[currentLang] || LANG_DICT.en;
+      document.getElementById('regNameWrap').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('loginTitle').textContent = currentRole + ' — ' + (isRegisterMode ? t.btnRegister : t.btnLogin);
+      document.getElementById('authSubmitBtn').textContent = isRegisterMode ? t.btnRegister : t.btnLogin;
+      document.getElementById('toggleAuthModeBtn').textContent = isRegisterMode ? 'Already registered? Login' : 'New here? Register';
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const name = document.getElementById('regName').value.trim();
+      const err = document.getElementById('loginError');
+      err.classList.add('hidden');
+
+      if (!email || !email.includes('@')) { err.textContent = 'Please enter a valid email.'; err.classList.remove('hidden'); return; }
+      if (!password || password.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.classList.remove('hidden'); return; }
+      if (isRegisterMode && !name) { err.textContent = 'Please enter your name or organization.'; err.classList.remove('hidden'); return; }
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: isRegisterMode ? 'register' : 'login', name, email, password, role: currentRole })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 503) return localAuthFallback(email, password, name);
+          err.textContent = data.error || 'Authentication failed';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (isRegisterMode) {
+          toast(data.user.status === 'APPROVED' ? 'Account created! Logging in...' : 'Registered! Waiting for Admin approval.');
+          if (data.user.status !== 'APPROVED') { toggleAuthMode(); return; }
+        }
+        enterDashboard(data.user);
+      } catch (_) {
+        localAuthFallback(email, password, name);
+      }
+    }
+
+    function localAuthFallback(email, password, name) {
+      const err = document.getElementById('loginError');
+      if (isRegisterMode) {
+        const u = { id: Date.now(), name, email, role: currentRole, status: currentRole === 'Admin' ? 'APPROVED' : 'PENDING', completed_deliveries: 0 };
+        state.users.push(u);
+        toast('Registered! Waiting for Admin approval.');
+        toggleAuthMode();
+        return;
+      }
+      const match = state.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.role === currentRole);
+      if (!match) { err.textContent = 'No account found for this role & email.'; err.classList.remove('hidden'); return; }
+      if (password !== 'ShareBite@123') { err.textContent = 'Incorrect password.'; err.classList.remove('hidden'); return; }
+      if (match.status !== 'APPROVED') { err.textContent = 'Account is PENDING Admin approval.'; err.classList.remove('hidden'); return; }
+      enterDashboard(match);
+    }
+
+    function demoLogin() {
+      const emails = { Donor: 'donor1@sharebite.org', Receiver: 'receiver1@sharebite.org', 'Delivery Volunteer': 'delivery1@sharebite.org', Admin: 'admin@sharebite.org' };
+      isRegisterMode = false;
+      updateAuthModeUI();
+      document.getElementById('loginEmail').value = emails[currentRole];
+      document.getElementById('loginPass').value = 'ShareBite@123';
+      submitAuth();
+    }
+
+    function enterDashboard(user) {
+      currentUser = user;
+      hideAllViews();
+      const mapView = { Donor: 'donor', Receiver: 'receiver', 'Delivery Volunteer': 'delivery', Admin: 'admin' };
+      document.getElementById('view-' + mapView[currentRole]).classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('topWelcome').textContent = '• ' + user.name + ' (' + user.role + ')';
+      syncFromNeon().then(renderCurrentDashboard);
+      if (currentRole === 'Delivery Volunteer') initDeliveryMap();
+    }
+
+    function logout() { currentUser = null; goRoleSelection(); }
+    function toggleDarkMode() { document.body.classList.toggle('dark'); }
+
+    // Centralized Real-Time Sync (Neon PostgreSQL) every 4 seconds
+    async function syncFromNeon() {
+      try {
+        const [dRes, uRes] = await Promise.all([fetch('/api/donations'), fetch('/api/users')]);
+        if (dRes.ok) {
+          const rows = await dRes.json();
+          state.donations = rows.map(r => ({
+            id: r.id, donorName: r.donor_name, name: r.name, type: r.food_type, qty: r.qty,
+            win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status,
+            receiver: r.receiver, volunteer: r.volunteer_name
+          }));
+        }
+        if (uRes.ok) state.users = await uRes.json();
+      } catch (_) {}
+    }
+
+    function renderCurrentDashboard() {
+      if (!currentUser) return;
+      if (currentRole === 'Donor') { renderDonorHistory(); updateDonorPreview(); }
+      if (currentRole === 'Receiver') renderReceiver();
+      if (currentRole === 'Delivery Volunteer') renderDelivery();
+      if (currentRole === 'Admin') renderAdmin();
+    }
+
+    setInterval(async () => {
+      if (!currentUser) return;
+      await syncFromNeon();
+      renderCurrentDashboard();
+    }, 4000);
 
     function switchSubTab(role, tab, btn) {
       btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -543,12 +725,7 @@
     }
 
     // Donor
-    function setDonorType(t, btn) {
-      donorFoodType = t;
-      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      updateDonorPreview();
-    }
+    function setDonorType(t, btn) { donorFoodType = t; btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); updateDonorPreview(); }
     function setDonorQty(q) { document.getElementById('dQty').value = q; updateDonorPreview(); }
     function updateDonorPreview() {
       const q = Number(document.getElementById('dQty').value) || 0;
@@ -558,34 +735,32 @@
       document.getElementById('prevWin').textContent = 'Window: ' + document.getElementById('dWin').value;
       document.getElementById('prevAddr').textContent = 'Pickup: ' + document.getElementById('dAddr').value;
       document.getElementById('prevImpact').textContent = q + ' meals rescued';
-      document.getElementById('prevCo2').textContent = '~' + (q * 2.5).toFixed(1) + ' kg CO2 saved from landfill';
+      document.getElementById('prevCo2').textContent = '~' + (q * 2.5).toFixed(1) + ' kg CO2 saved';
     }
     async function postDonation() {
-      if (!document.getElementById('dSafe').checked) return toast('Please confirm food safety checklist');
+      if (!document.getElementById('dSafe').checked) return toast('Confirm food safety checklist');
       const name = document.getElementById('dName').value.trim();
       if (!name) return toast('Enter a food name');
       const item = {
-        id: Date.now(), name, type: donorFoodType,
+        id: Date.now(), donorName: currentUser ? currentUser.name : 'Donor', name, type: donorFoodType,
         qty: Number(document.getElementById('dQty').value) || 25,
         win: document.getElementById('dWin').value, addr: document.getElementById('dAddr').value,
-        dist: (Math.random() * 3 + 0.8).toFixed(1), status: 'Posted', receiver: '-'
+        dist: (Math.random() * 3 + 0.8).toFixed(1), status: 'Posted', receiver: '-', volunteer: '-'
       };
       try {
-        const res = await fetch('/api/donations', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item)
-        });
-        if (res.ok) { const saved = await res.json(); item.id = saved.id; }
-      } catch (_) {}
-      state.donations.unshift(item);
+        const res = await fetch('/api/donations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
+        if (res.ok) await syncFromNeon();
+        else state.donations.unshift(item);
+      } catch (_) { state.donations.unshift(item); }
       document.getElementById('dName').value = '';
-      save(); updateDonorPreview(); renderDonorHistory(); toast('Surplus food posted!');
+      updateDonorPreview(); renderDonorHistory(); toast('Surplus food posted live to all users!');
     }
     function renderDonorHistory() {
       document.getElementById('dKpiDrops').textContent = state.donations.length;
       document.getElementById('dKpiServ').textContent = state.donations.reduce((s, d) => s + Number(d.qty), 0);
-      document.getElementById('dKpiClaimed').textContent = state.donations.filter(d => d.status === 'Claimed').length;
+      document.getElementById('dKpiClaimed').textContent = state.donations.filter(d => d.status !== 'Posted').length;
       document.getElementById('donorTableBody').innerHTML = state.donations.map(d => `
-        <tr><td><strong>${d.name}</strong></td><td>${d.type}</td><td>${d.qty} meals</td><td><span class="pill">${d.status}</span></td><td>${d.receiver}</td></tr>
+        <tr><td><strong>${d.name}</strong></td><td>${d.donorName || '-'}</td><td>${d.qty} meals</td><td><span class="pill">${d.status}</span></td><td>${d.receiver}</td></tr>
       `).join('');
     }
 
@@ -596,28 +771,29 @@
       const list = state.donations.filter(d => d.status === 'Posted' && d.name.toLowerCase().includes(q) && (t === 'ALL' || d.type === t));
       document.getElementById('receiverFeed').innerHTML = list.map(d => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-            <span class="pill">${d.type}</span><span class="pill orange">${d.dist} km</span>
-          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="pill">${d.type}</span><span class="pill orange">${d.dist} km</span></div>
           <h3 style="margin-bottom:6px;">${d.name}</h3>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">${d.qty} Servings • ${d.addr}</p>
+          <p style="font-size:12.5px; color:var(--muted);">By: ${d.donorName || 'Donor'} • ${d.qty} Servings</p>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">${d.addr}</p>
           <button class="btn btn-accent" style="width:100%;" onclick="claimFood(${d.id})">Claim Food</button>
         </div>`).join('') || '<p style="color:var(--muted);">No available surplus food right now.</p>';
     }
     async function claimFood(id) {
-      const d = state.donations.find(x => x.id === id);
-      if (d) {
-        d.status = 'Claimed'; d.receiver = 'Shanti Old Age Home'; save(); renderReceiver(); toast('Food claimed!');
-        try {
-          await fetch('/api/donations', {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: d.id, status: 'Claimed', receiver: 'Shanti Old Age Home' })
-          });
-        } catch (_) {}
+      const recName = currentUser ? currentUser.name : 'Shanti Old Age Home';
+      try {
+        await fetch('/api/donations', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status: 'Claimed', receiver: recName })
+        });
+        await syncFromNeon();
+      } catch (_) {
+        const d = state.donations.find(x => x.id === id);
+        if (d) { d.status = 'Claimed'; d.receiver = recName; }
       }
+      renderReceiver(); toast('Food claimed! Delivery Volunteers notified.');
     }
 
-    // Delivery Partner (Real-time Browser GPS + OSRM Road Route)
+    // Delivery Volunteer
     function initDeliveryMap() {
       if (!map) {
         map = L.map('deliveryMap').setView(riderPos, 13);
@@ -628,29 +804,38 @@
             if (simTimer) return;
             riderPos = [pos.coords.latitude, pos.coords.longitude];
             riderPin.setLatLng(riderPos);
-            if (activeTask) updateDeliveryMapRoute();
           }, () => {}, { enableHighAccuracy: true });
         }
       } else { setTimeout(() => map.invalidateSize(), 150); }
     }
     function renderDelivery() {
-      const open = state.donations.filter(d => d.status === 'Claimed');
-      document.getElementById('delivOpenList').innerHTML = open.map(d => `
+      const claimed = state.donations.filter(d => d.status === 'Claimed');
+      document.getElementById('delivClaimedBadge').textContent = claimed.length + ' Claimed Foods Ready';
+      document.getElementById('delivOpenList').innerHTML = claimed.map(d => `
         <div class="card" style="padding:14px; box-shadow:none;">
           <strong>${d.name}</strong> <span class="pill">${d.qty} meals</span>
           <p style="font-size:12.5px; color:var(--muted); margin:6px 0 10px;">● Pickup: ${d.addr} → ▼ Drop: ${d.receiver}</p>
-          <button class="btn btn-primary" style="width:100%;" onclick="acceptDelivery(${d.id})">Accept Delivery</button>
-        </div>`).join('') || '<p style="color:var(--muted); font-size:13px;">No open pickup tasks.</p>';
+          <button class="btn btn-primary" style="width:100%;" onclick="acceptDelivery(${d.id})">Opt for Delivery</button>
+        </div>`).join('') || '<p style="color:var(--muted); font-size:13px;">No claimed foods waiting right now.</p>';
     }
-    function acceptDelivery(id) {
+    async function acceptDelivery(id) {
       activeTask = state.donations.find(d => d.id === id);
+      if (!activeTask) return;
       deliveryStage = 1;
+      try {
+        await fetch('/api/donations', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status: 'Assigned', volunteerName: currentUser ? currentUser.name : 'Volunteer' })
+        });
+      } catch (_) {}
       document.getElementById('delivActiveCard').classList.remove('hidden');
       document.getElementById('delivActiveTitle').textContent = activeTask.name + ' (' + activeTask.qty + ' meals)';
       document.getElementById('delivActiveRoute').textContent = '● Pickup: ' + activeTask.addr + ' → ▼ Drop: ' + activeTask.receiver;
+      document.getElementById('delivStagePill').textContent = '1. Heading to Pickup';
+      document.getElementById('delivStageBtn').textContent = 'Arrived at Pickup';
       updateDeliveryMapRoute();
     }
-    function advanceDelivery() {
+    async function advanceDelivery() {
       if (!activeTask) return;
       if (deliveryStage === 1) {
         deliveryStage = 2;
@@ -662,8 +847,14 @@
         document.getElementById('delivStageBtn').textContent = 'Mark Delivered';
         updateDeliveryMapRoute();
       } else {
-        activeTask.status = 'Delivered';
-        save(); activeTask = null;
+        try {
+          await fetch('/api/donations', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: activeTask.id, status: 'Delivered', volunteerId: currentUser?.id })
+          });
+          await syncFromNeon();
+        } catch (_) { activeTask.status = 'Delivered'; }
+        activeTask = null;
         document.getElementById('delivActiveCard').classList.add('hidden');
         if (targetPin) map.removeLayer(targetPin);
         if (routeLine) map.removeLayer(routeLine);
@@ -679,70 +870,91 @@
       targetPin = L.marker(dest).addTo(map).bindTooltip(isDrop ? 'Drop: ' + activeTask.receiver : 'Pickup: ' + activeTask.addr);
       const url = `https://router.project-osrm.org/route/v1/driving/${riderPos[1]},${riderPos[0]};${dest[1]},${dest[0]}?overview=full&geometries=geojson`;
       fetch(url).then(r => r.json()).then(data => {
-        if (data.routes && data.routes.length) {
-          roadWaypoints = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-        } else {
-          roadWaypoints = [riderPos, dest];
-        }
+        roadWaypoints = (data.routes && data.routes.length) ? data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]) : [riderPos, dest];
         routeLine = L.polyline(roadWaypoints, { color: isDrop ? '#ef4444' : '#f59e0b', weight: 4.5 }).addTo(map);
         map.fitBounds(L.latLngBounds([riderPos, dest]), { padding: [40, 40], maxZoom: 16 });
       }).catch(() => {
         roadWaypoints = [riderPos, dest];
         routeLine = L.polyline(roadWaypoints, { color: isDrop ? '#ef4444' : '#f59e0b', weight: 4.5 }).addTo(map);
-        map.fitBounds(L.latLngBounds([riderPos, dest]), { padding: [40, 40], maxZoom: 16 });
       });
     }
     function simulateRider() {
       if (!activeTask || simTimer) { clearInterval(simTimer); simTimer = null; return; }
       if (!roadWaypoints.length) return;
-      let i = 0;
-      const step = Math.max(1, Math.floor(roadWaypoints.length / 25));
+      let i = 0; const step = Math.max(1, Math.floor(roadWaypoints.length / 25));
       simTimer = setInterval(() => {
         if (i >= roadWaypoints.length) { clearInterval(simTimer); simTimer = null; return; }
-        riderPos = roadWaypoints[i];
-        riderPin.setLatLng(riderPos);
-        i += step;
+        riderPos = roadWaypoints[i]; riderPin.setLatLng(riderPos); i += step;
       }, 400);
     }
 
     // Admin
+    function showAdminSection(sec) {
+      ['approvals','partners','activity'].forEach(s => document.getElementById('adm-sec-' + s).classList.add('hidden'));
+      document.getElementById('adm-sec-' + sec).classList.remove('hidden');
+      ['admTabApprovals','admTabPartners','admTabActivity'].forEach(id => document.getElementById(id).classList.remove('active'));
+      const mapTab = { approvals: 'admTabApprovals', partners: 'admTabPartners', activity: 'admTabActivity' };
+      document.getElementById(mapTab[sec]).classList.add('active');
+    }
     function renderAdmin() {
       document.getElementById('admMeals').textContent = state.donations.filter(d => d.status !== 'Posted').reduce((s, d) => s + Number(d.qty), 0);
-      document.getElementById('admActive').textContent = state.donations.filter(d => d.status === 'Claimed').length;
+      document.getElementById('admActive').textContent = state.donations.filter(d => d.status === 'Claimed' || d.status === 'Assigned').length;
       document.getElementById('admUsers').textContent = state.users.filter(u => u.status === 'APPROVED').length;
       document.getElementById('admPending').textContent = state.users.filter(u => u.status === 'PENDING').length;
-      document.getElementById('adminUsersBody').innerHTML = state.users.map((u, i) => `
+
+      document.getElementById('adminUsersBody').innerHTML = state.users.map(u => `
         <tr>
-          <td><strong>${u.name}</strong></td><td>${u.role}</td>
+          <td><strong>${u.name}</strong></td><td>${u.email || '-'}</td><td>${u.role}</td>
           <td><span class="pill ${u.status==='PENDING'?'orange':''}">${u.status}</span></td>
-          <td>${u.status==='PENDING' ? `<button class="btn btn-primary" style="padding:5px 12px;" onclick="approvePartner(${i})">Approve</button>` : '-'}</td>
+          <td>${u.status==='PENDING' ? `<button class="btn btn-primary" style="padding:5px 12px;" onclick="approveUser(${u.id})">Approve</button>` : '-'}</td>
         </tr>`).join('');
+
+      document.getElementById('adminPartnersBody').innerHTML = state.users.filter(u => u.status === 'APPROVED').map(u => `
+        <tr>
+          <td><strong>${u.name}</strong></td><td>${u.email || '-'}</td><td>${u.role}</td>
+          <td><span class="pill indigo">${u.completed_deliveries || 0} completed</span></td>
+          <td><span class="pill">${u.status}</span></td>
+        </tr>`).join('');
+
+      document.getElementById('adminActivityList').innerHTML = state.donations.map(d => `
+        <div class="card" style="padding:12px; box-shadow:none;">
+          <strong>${d.name}</strong> (${d.qty} servings) — <span class="pill">${d.status}</span>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Donor: ${d.donorName || '-'} • Receiver: ${d.receiver} • Volunteer: ${d.volunteer || '-'}</div>
+        </div>`).join('');
     }
-    async function approvePartner(i) {
-      state.users[i].status = 'APPROVED';
-      renderAdmin(); toast('Partner approved!');
+    async function approveUser(id) {
       try {
-        if (state.users[i].id) {
-          await fetch('/api/users', {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: state.users[i].id, status: 'APPROVED' })
-          });
-        }
-      } catch (_) {}
+        await fetch('/api/users', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status: 'APPROVED' }) });
+        await syncFromNeon();
+      } catch (_) {
+        const u = state.users.find(x => x.id === id);
+        if (u) u.status = 'APPROVED';
+      }
+      renderAdmin(); toast('Partner approved across all admins!');
     }
 
-    // Chatbot
+    // Real Conversational AI Assistant
     function toggleChat() { document.getElementById('chatBox').classList.toggle('hidden'); }
     function sendChat() { const i = document.getElementById('chatInput'); if (i.value.trim()) { askBot(i.value.trim()); i.value = ''; } }
-    function askBot(q) {
+    async function askBot(q) {
       const box = document.getElementById('chatMsgs');
       box.innerHTML += `<div class="card" style="padding:8px 12px; box-shadow:none; background:var(--emerald); color:#fff; align-self:flex-end;">${q}</div>`;
-      const l = q.toLowerCase();
-      const t = LANG_DICT[currentLang] || LANG_DICT.en;
-      const ans = (l.includes('donate') || l.includes('दान') || l.includes('ದಾನ') || l.includes('దానం') || l.includes('தானம்') || l.includes('अन्नदान')) ? t.ansDonate
-        : (l.includes('near') || l.includes('find') || l.includes('खोज') || l.includes('ಹುಡುಕಿ') || l.includes('ఆహారం') || l.includes('தேடு') || l.includes('शोधा')) ? t.ansNear
-        : t.ansSafety;
-      box.innerHTML += `<div class="card" style="padding:8px 12px; box-shadow:none;">${ans}</div>`;
+      const typing = document.createElement('div');
+      typing.className = 'card'; typing.style.cssText = 'padding:8px 12px; box-shadow:none;'; typing.textContent = 'Thinking...';
+      box.appendChild(typing); box.scrollTop = box.scrollHeight;
+
+      chatHistory.push({ role: 'user', text: q });
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: q, lang: currentLang, history: chatHistory })
+        });
+        const data = await res.json();
+        typing.textContent = data.reply || 'How can I help you today?';
+        chatHistory.push({ role: 'assistant', text: typing.textContent });
+      } catch (_) {
+        typing.textContent = 'Hey! I am ShareBite AI. Ask me about donating, claiming food, or volunteering!';
+      }
       box.scrollTop = box.scrollHeight;
     }
   </script>

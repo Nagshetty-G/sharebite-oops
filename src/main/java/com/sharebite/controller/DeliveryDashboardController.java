@@ -233,9 +233,6 @@ public class DeliveryDashboardController {
             acceptBtn.setMaxWidth(Double.MAX_VALUE);
             acceptBtn.setOnAction(e -> acceptTask(task));
 
-            card.setOnMouseEntered(e -> renderTaskOnMap(task, "PREVIEW"));
-            card.setOnMouseClicked(e -> renderTaskOnMap(task, "PREVIEW"));
-
             card.getChildren().addAll(top, meta, timeline, acceptBtn);
             openTasksContainer.getChildren().add(card);
         }

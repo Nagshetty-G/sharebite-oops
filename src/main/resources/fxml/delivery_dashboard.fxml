@@ -84,12 +84,12 @@
                                         <Label fx:id="gpsSyncStatusLabel" text="Live GPS Active • Updating every 10s"
                                                style="-fx-font-size: 11.5px; -fx-text-fill: #10B981; -fx-font-weight: 700;"/>
 
-                                        <HBox spacing="8">
+                                        <VBox spacing="8">
                                             <Button fx:id="activeStageActionBtn" text="Arrived at Pickup" onAction="#handleAdvanceActiveStage"
-                                                    styleClass="btn-hero-post" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                                            <Button text="Navigate in Google Maps" onAction="#handleNavigateActive" styleClass="btn-accent" minWidth="-Infinity"
-                                                    style="-fx-background-radius: 999; -fx-padding: 12 16;"/>
-                                        </HBox>
+                                                    styleClass="btn-hero-post" maxWidth="Infinity"/>
+                                            <Button text="Navigate in Google Maps" onAction="#handleNavigateActive" styleClass="btn-accent"
+                                                    maxWidth="Infinity" style="-fx-background-radius: 999; -fx-padding: 10 16;"/>
+                                        </VBox>
                                     </VBox>
 
                                     <!-- Open Pickup Tasks Section -->

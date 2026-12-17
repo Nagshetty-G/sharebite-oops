@@ -91,7 +91,7 @@
         }).setView([12.9716, 77.5946], 13);
 
         const tiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 19,
+            maxZoom: 17,
             attribution: 'Tiles © Esri & OpenStreetMap contributors'
         });
         tiles.on('tileerror', () => {
@@ -178,26 +178,23 @@
             html: '<div class="pickup-badge">P</div>',
             iconSize: [30, 30], iconAnchor: [15, 15]
         });
-        pickupPin = L.marker([pLat, pLng], { icon: pIcon }).addTo(leafletMap)
-            .bindTooltip('Pickup: ' + pAddr + ' (' + foodInfo + ')', { permanent: false, direction: 'top', className: 'pin-label' });
-
         const dIcon = L.divIcon({
             className: '',
             html: '<div class="drop-badge">D</div>',
             iconSize: [30, 30], iconAnchor: [15, 15]
         });
-        dropPin = L.marker([dLat, dLng], { icon: dIcon }).addTo(leafletMap)
-            .bindTooltip('Drop: ' + dAddr, { permanent: false, direction: 'top', className: 'pin-label' });
 
         if (stage === 'OUT_FOR_DELIVERY') {
+            dropPin = L.marker([dLat, dLng], { icon: dIcon }).addTo(leafletMap)
+                .bindTooltip('Drop: ' + dAddr, { permanent: false, direction: 'top', className: 'pin-label' });
             drawOsrmLeg(rLat, rLng, dLat, dLng, { color: '#EF4444', weight: 5, opacity: 0.9 }, l => leg2Line = l);
+            leafletMap.fitBounds(L.latLngBounds([[rLat, rLng], [dLat, dLng]]), { padding: [45, 45], maxZoom: 16 });
         } else {
+            pickupPin = L.marker([pLat, pLng], { icon: pIcon }).addTo(leafletMap)
+                .bindTooltip('Pickup: ' + pAddr + ' (' + foodInfo + ')', { permanent: false, direction: 'top', className: 'pin-label' });
             drawOsrmLeg(rLat, rLng, pLat, pLng, { color: '#F59E0B', weight: 4.5, dashArray: '8, 8', opacity: 0.92 }, l => leg1Line = l);
-            drawOsrmLeg(pLat, pLng, dLat, dLng, { color: '#10B981', weight: 4.5, opacity: 0.88 }, l => leg2Line = l);
+            leafletMap.fitBounds(L.latLngBounds([[rLat, rLng], [pLat, pLng]]), { padding: [45, 45], maxZoom: 16 });
         }
-
-        const bounds = L.latLngBounds([[rLat, rLng], [pLat, pLng], [dLat, dLng]]);
-        leafletMap.fitBounds(bounds, { padding: [45, 45] });
     };
 
     // Compatibility helpers for MapViewController (Donor/Receiver modals)

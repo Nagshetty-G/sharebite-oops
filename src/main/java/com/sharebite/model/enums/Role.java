@@ -6,7 +6,7 @@ package com.sharebite.model.enums;
 public enum Role {
     DONOR("Donor", "#2E7D32", "/fxml/donor_dashboard.fxml"),
     RECEIVER("Receiver", "#E65100", "/fxml/receiver_dashboard.fxml"),
-    DELIVERY_PERSON("Delivery Person", "#00695C", "/fxml/delivery_dashboard.fxml"),
+    DELIVERY_PERSON("Delivery Volunteer", "#00695C", "/fxml/delivery_dashboard.fxml"),
     ADMIN("Admin", "#1565C0", "/fxml/admin_dashboard.fxml");
 
     private final String displayName;
