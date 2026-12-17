@@ -368,6 +368,24 @@
     };
     function save() { localStorage.setItem('sb_web_state', JSON.stringify(state)); }
 
+    async function syncFromNeon() {
+      try {
+        const [dRes, uRes] = await Promise.all([fetch('/api/donations'), fetch('/api/users')]);
+        if (dRes.ok) {
+          const rows = await dRes.json();
+          state.donations = rows.map(r => ({
+            id: r.id, name: r.name, type: r.food_type, qty: r.qty,
+            win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status, receiver: r.receiver
+          }));
+        }
+        if (uRes.ok) {
+          state.users = await uRes.json();
+        }
+        save();
+      } catch (_) {}
+    }
+    syncFromNeon();
+
     function toast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.remove('hidden');
@@ -542,16 +560,23 @@
       document.getElementById('prevImpact').textContent = q + ' meals rescued';
       document.getElementById('prevCo2').textContent = '~' + (q * 2.5).toFixed(1) + ' kg CO2 saved from landfill';
     }
-    function postDonation() {
+    async function postDonation() {
       if (!document.getElementById('dSafe').checked) return toast('Please confirm food safety checklist');
       const name = document.getElementById('dName').value.trim();
       if (!name) return toast('Enter a food name');
-      state.donations.unshift({
+      const item = {
         id: Date.now(), name, type: donorFoodType,
         qty: Number(document.getElementById('dQty').value) || 25,
         win: document.getElementById('dWin').value, addr: document.getElementById('dAddr').value,
         dist: (Math.random() * 3 + 0.8).toFixed(1), status: 'Posted', receiver: '-'
-      });
+      };
+      try {
+        const res = await fetch('/api/donations', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item)
+        });
+        if (res.ok) { const saved = await res.json(); item.id = saved.id; }
+      } catch (_) {}
+      state.donations.unshift(item);
       document.getElementById('dName').value = '';
       save(); updateDonorPreview(); renderDonorHistory(); toast('Surplus food posted!');
     }
@@ -579,9 +604,17 @@
           <button class="btn btn-accent" style="width:100%;" onclick="claimFood(${d.id})">Claim Food</button>
         </div>`).join('') || '<p style="color:var(--muted);">No available surplus food right now.</p>';
     }
-    function claimFood(id) {
+    async function claimFood(id) {
       const d = state.donations.find(x => x.id === id);
-      if (d) { d.status = 'Claimed'; d.receiver = 'Shanti Old Age Home'; save(); renderReceiver(); toast('Food claimed!'); }
+      if (d) {
+        d.status = 'Claimed'; d.receiver = 'Shanti Old Age Home'; save(); renderReceiver(); toast('Food claimed!');
+        try {
+          await fetch('/api/donations', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: d.id, status: 'Claimed', receiver: 'Shanti Old Age Home' })
+          });
+        } catch (_) {}
+      }
     }
 
     // Delivery Partner (Real-time Browser GPS + OSRM Road Route)
@@ -685,7 +718,18 @@
           <td>${u.status==='PENDING' ? `<button class="btn btn-primary" style="padding:5px 12px;" onclick="approvePartner(${i})">Approve</button>` : '-'}</td>
         </tr>`).join('');
     }
-    function approvePartner(i) { state.users[i].status = 'APPROVED'; renderAdmin(); toast('Partner approved!'); }
+    async function approvePartner(i) {
+      state.users[i].status = 'APPROVED';
+      renderAdmin(); toast('Partner approved!');
+      try {
+        if (state.users[i].id) {
+          await fetch('/api/users', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: state.users[i].id, status: 'APPROVED' })
+          });
+        }
+      } catch (_) {}
+    }
 
     // Chatbot
     function toggleChat() { document.getElementById('chatBox').classList.toggle('hidden'); }
