@@ -115,8 +115,8 @@
           <option value="ta">தமிழ் (Tamil)</option>
           <option value="mr">मराठी (Marathi)</option>
         </select>
-        <button class="chip" onclick="toggleDarkMode()">Dark Mode</button>
-        <button id="logoutBtn" class="btn btn-outline btn-pill hidden" onclick="logout()">Logout</button>
+        <button class="chip" data-i18n="darkMode" onclick="toggleDarkMode()">Dark Mode</button>
+        <button id="logoutBtn" class="btn btn-outline btn-pill hidden" data-i18n="logout" onclick="logout()">Logout</button>
       </div>
     </header>
 
@@ -275,7 +275,7 @@
         <div class="banner banner-delivery">
           <div>
             <h2>Delivery Partner Dashboard — Ravi Volunteer</h2>
-            <p style="font-size:13px; opacity:0.9;">Live GPS Active • Real-time Zomato-style tracking</p>
+            <p style="font-size:13px; opacity:0.9;" data-i18n="delivSub">Live GPS Active • Real-time delivery tracking</p>
           </div>
         </div>
         <div class="bento-split">
@@ -330,20 +330,20 @@
   <button id="fabAi" class="fab-ai hidden" onclick="toggleChat()">✦ AI</button>
   <div id="chatBox" class="card chat-box hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong>ShareBite AI Assistant</strong>
+      <strong data-i18n="aiTitle">ShareBite AI Assistant</strong>
       <button class="chip" onclick="toggleChat()">✕</button>
     </div>
     <div id="chatMsgs" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; max-height:240px; font-size:13px;">
-      <div class="card" style="padding:8px 12px; box-shadow:none;">Hi! Ask me how to donate, find nearby food, or check food-safety tips.</div>
+      <div class="card" data-i18n="aiGreet" style="padding:8px 12px; box-shadow:none;">Hi! Ask me how to donate, find nearby food, or check food-safety tips.</div>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-      <button class="chip" onclick="askBot('How do I donate?')">Donate</button>
-      <button class="chip" onclick="askBot('Find food near me')">Find food</button>
-      <button class="chip" onclick="askBot('Food safety tips')">Safety</button>
+      <button class="chip" data-i18n="aiQ1" onclick="askBot(this.textContent)">Donate</button>
+      <button class="chip" data-i18n="aiQ2" onclick="askBot(this.textContent)">Find food</button>
+      <button class="chip" data-i18n="aiQ3" onclick="askBot(this.textContent)">Safety</button>
     </div>
     <div style="display:flex; gap:6px;">
       <input id="chatInput" class="input" style="margin:0;" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') sendChat()" />
-      <button class="btn btn-primary" onclick="sendChat()">Send</button>
+      <button class="btn btn-primary" data-i18n="send" onclick="sendChat()">Send</button>
     </div>
   </div>
 
@@ -351,7 +351,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    let currentRole = 'donor', donorFoodType = 'Vegetarian', map, riderPin, targetPin, routeLine, simTimer;
+    let currentRole = 'donor', currentLang = 'en', donorFoodType = 'Vegetarian', map, riderPin, targetPin, routeLine, simTimer;
     let activeTask = null, deliveryStage = 1, riderPos = [12.9716, 77.5946], roadWaypoints = [];
 
     const state = JSON.parse(localStorage.getItem('sb_web_state') || 'null') || {
@@ -439,16 +439,66 @@
     function logout() { goRoleSelection(); }
     function toggleDarkMode() { document.body.classList.toggle('dark'); }
 
+    const LANG_DICT = {
+      en: {
+        role: 'Choose Your Role', tag: 'No food wasted, no one hungry', d: 'Donor', dd: 'Hotels, restaurants, caterers, function halls & households', r: 'Receiver', rd: 'Old age homes, orphanages, NGOs & community kitchens', v: 'Delivery Partner', vd: 'Volunteer riders helping deliver surplus meals', a: 'Admin', ad: 'Verify accounts, monitor donations & view impact',
+        darkMode: 'Dark Mode', logout: 'Logout', delivSub: 'Live GPS Active • Real-time delivery tracking',
+        aiTitle: 'ShareBite AI Assistant', aiGreet: 'Hi! Ask me how to donate, find nearby food, or check food-safety tips.',
+        aiQ1: 'Donate', aiQ2: 'Find food', aiQ3: 'Safety', send: 'Send', aiPh: 'Ask anything...',
+        ansDonate: 'Choose Donor, enter food details, tick the safety check, and click Post Surplus Food.',
+        ansNear: 'Open Receiver to browse nearby surplus food drops and claim in one click.',
+        ansSafety: 'Keep hot food above 60°C or chilled below 5°C in clean covered containers.'
+      },
+      hi: {
+        role: 'अपनी भूमिका चुनें', tag: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे', d: 'दाता (Donor)', dd: 'होटल, रेस्तरां, कैटरर्स, समारोह हॉल और घर', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालय, एनजीओ और सामुदायिक रसोई', v: 'डिलीवरी पार्टनर', vd: 'भोजन पहुँचाने वाले स्वयंसेवक', a: 'एडमिन', ad: 'खातों का सत्यापन और प्रभाव रिपोर्ट देखें',
+        darkMode: 'डार्क मोड', logout: 'लॉगआउट', delivSub: 'लाइव जीपीएस सक्रिय • रीयल-टाइम डिलीवरी ट्रैकिंग',
+        aiTitle: 'ShareBite AI सहायक', aiGreet: 'नमस्ते! मुझसे भोजन दान करने, पास का भोजन खोजने या सुरक्षा टिप्स के बारे में पूछें।',
+        aiQ1: 'दान करें', aiQ2: 'भोजन खोजें', aiQ3: 'सुरक्षा', send: 'भेजें', aiPh: 'कुछ भी पूछें...',
+        ansDonate: 'दाता चुनें, भोजन का विवरण भरें, सुरक्षा चेकबॉक्स चुनें और पोस्ट करें।',
+        ansNear: 'पास के अतिरिक्त भोजन को देखने और क्लेम करने के लिए प्राप्तकर्ता खोलें।',
+        ansSafety: 'गर्म भोजन को 60°C से ऊपर या ठंडे भोजन को 5°C से नीचे साफ ढके हुए बर्तनों में रखें।'
+      },
+      kn: {
+        role: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tag: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ', d: 'ದಾನಿ (Donor)', dd: 'ಹೋಟೆಲ್‌ಗಳು, ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು, ಕ್ಯಾಟರರ್‌ಗಳು ಮತ್ತು ಮನೆಗಳು', r: 'ಸ್ವೀಕರಿಸುವವರು (Receiver)', rd: 'ವೃದ್ಧಾಶ್ರಮಗಳು, ಅನಾಥಾಶ್ರಮಗಳು ಮತ್ತು ಎನ್‌ಜಿಒಗಳು', v: 'ಡೆಲಿವರಿ ಪಾಲುದಾರ', vd: 'ಆಹಾರ ತಲುಪಿಸುವ ಸ್ವಯಂಸೇವಕರು', a: 'ನಿರ್ವಾಹಕ (Admin)', ad: 'ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವರದಿಗಳನ್ನು ನೋಡಿ',
+        darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', delivSub: 'ಲೈವ್ ಜಿಪಿಎಸ್ ಸಕ್ರಿಯ • ನೇರ ಡೆಲಿವರಿ ಟ್ರ್ಯಾಕಿಂಗ್',
+        aiTitle: 'ShareBite AI ಸಹಾಯಕ', aiGreet: 'ನಮಸ್ಕಾರ! ಆಹಾರ ದಾನ, ಹತ್ತಿರದ ಆಹಾರ ಅಥವಾ ಸುರಕ್ಷತಾ ಸಲಹೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ.',
+        aiQ1: 'ದಾನ', aiQ2: 'ಆಹಾರ ಹುಡುಕಿ', aiQ3: 'ಸುರಕ್ಷತೆ', send: 'ಕಳುಹಿಸಿ', aiPh: 'ಏನಾದರೂ ಕೇಳಿ...',
+        ansDonate: 'ದಾನಿ ಆಯ್ಕೆಮಾಡಿ, ಆಹಾರದ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಪೋಸ್ಟ್ ಮಾಡಿ.',
+        ansNear: 'ಹತ್ತಿರದ ಆಹಾರವನ್ನು ನೋಡಲು ಸ್ವೀಕರಿಸುವವರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ.',
+        ansSafety: 'ಬಿಸಿ ಆಹಾರವನ್ನು 60°C ಮೇಲ್ಪಟ್ಟು ಅಥವಾ ತಂಪಾದ ಆಹಾರವನ್ನು 5°C ಕೆಳಗೆ ಸ್ವಚ್ಛ ಪಾತ್ರೆಗಳಲ್ಲಿ ಇಡಿ.'
+      },
+      te: {
+        role: 'మీ పాత్రను ఎంచుకోండి', tag: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు', d: 'దాత (Donor)', dd: 'హోటళ్ళు, రెస్టారెంట్లు, క్యాటరర్లు & గృహాలు', r: 'స్వీకర్త (Receiver)', rd: 'వృద్ధాశ్రమాలు, అనాథాశ్రమాలు & NGO లు', v: 'డెలివరీ భాగస్వామి', vd: 'ఆహారం అందించే వాలంటీర్లు', a: 'అడ్మిన్', ad: 'ఖాతాలను ధృవీకరించండి మరియు నివేదికలు చూడండి',
+        darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', delivSub: 'లైవ్ GPS యాక్టివ్ • రియల్-టైమ్ డెలివరీ ట్రాకింగ్',
+        aiTitle: 'ShareBite AI సహాయకుడు', aiGreet: 'నమస్కారం! ఆహార దానం, సమీప ఆహారం లేదా భద్రతా చిట్కాల గురించి అడగండి.',
+        aiQ1: 'దానం', aiQ2: 'ఆహారం', aiQ3: 'భద్రత', send: 'పంపండి', aiPh: 'ఏదైనా అడగండి...',
+        ansDonate: 'దాతను ఎంచుకుని, ఆహార వివరాలను నమోదు చేసి పోస్ట్ చేయండి.',
+        ansNear: 'సమీపంలోని ఆహారాన్ని చూడటానికి స్వీకర్తను తెరవండి.',
+        ansSafety: 'వేడి ఆహారాన్ని 60°C పైన లేదా చల్లని ఆహారాన్ని 5°C లోపు శుభ్రమైన పాత్రలలో ఉంచండి.'
+      },
+      ta: {
+        role: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tag: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது', d: 'நன்கொடையாளர் (Donor)', dd: 'ஹோட்டல்கள், உணவகங்கள், கேட்டரர்கள் & வீடுகள்', r: 'பெறுநர் (Receiver)', rd: 'முதியோர் இல்லங்கள், அனாதை இல்லங்கள் & NGOக்கள்', v: 'டெலிவரி கூட்டாளர்', vd: 'உணவு வழங்கும் தன்னார்வலர்கள்', a: 'நிர்வாகி (Admin)', ad: 'கணக்குகளை சரிபார்த்து அறிக்கைகளைப் பார்க்கவும்',
+        darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', delivSub: 'நேரடி GPS செயலில் • நிகழ்நேர டெலிவரி கண்காணிப்பு',
+        aiTitle: 'ShareBite AI உதவியாளர்', aiGreet: 'வணக்கம்! உணவு தானம், அருகிலுள்ள உணவு அல்லது பாதுகாப்பு குறிப்புகளைக் கேளுங்கள்.',
+        aiQ1: 'தானம்', aiQ2: 'உணவு தேடு', aiQ3: 'பாதுகாப்பு', send: 'அனுப்பு', aiPh: 'எதையும் கேளுங்கள்...',
+        ansDonate: 'நன்கொடையாளரைத் தேர்ந்தெடுத்து உணவு விவரங்களைப் பதிவிடவும்.',
+        ansNear: 'அருகிலுள்ள உணவைப் பெற பெறுநர் பக்கத்தைத் திறக்கவும்.',
+        ansSafety: 'சூடான உணவை 60°C க்கு மேல் அல்லது குளிர்ந்த உணவை 5°C க்கு கீழ் மூடிய பாத்திரங்களில் வைக்கவும்.'
+      },
+      mr: {
+        role: 'तुमची भूमिका निवडा', tag: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये', d: 'दाता (Donor)', dd: 'हॉटेल्स, रेस्टॉरंट्स, केटरर्स आणि घरे', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालये, स्वयंसेवी संस्था', v: 'डिलिव्हरी पार्टनर', vd: 'अन्न पोहोचवणारे स्वयंसेवक', a: 'अ‍ॅडमिन', ad: 'खाती तपासा आणि अहवाल पहा',
+        darkMode: 'डार्क मोड', logout: 'लॉगआउट', delivSub: 'लाइव्ह GPS सक्रिय • रिअल-टाइम डिलिव्हरी ट्रॅकिंग',
+        aiTitle: 'ShareBite AI सहाय्यक', aiGreet: 'नमस्कार! अन्नदान, जवळचे अन्न किंवा अन्न सुरक्षा टिप्स बद्दल विचारा.',
+        aiQ1: 'अन्नदान', aiQ2: 'अन्न शोधा', aiQ3: 'सुरक्षा', send: 'पाठवा', aiPh: 'काहीही विचारा...',
+        ansDonate: 'दाता निवडा, अन्नाचा तपशील भरा आणि पोस्ट करा.',
+        ansNear: 'जवळचे अतिरिक्त अन्न पाहण्यासाठी प्राप्तकर्ता उघडा.',
+        ansSafety: 'गरम अन्न 60°C पेक्षा जास्त किंवा थंड अन्न 5°C पेक्षा कमी तापमानात स्वच्छ डब्यात ठेवा.'
+      }
+    };
+
     function changeLang(code) {
-      const i18n = {
-        en: { role: 'Choose Your Role', tag: 'No food wasted, no one hungry', d: 'Donor', dd: 'Hotels, restaurants, caterers, function halls & households', r: 'Receiver', rd: 'Old age homes, orphanages, NGOs & community kitchens', v: 'Delivery Partner', vd: 'Volunteer riders helping deliver surplus meals', a: 'Admin', ad: 'Verify accounts, monitor donations & view impact' },
-        hi: { role: 'अपनी भूमिका चुनें', tag: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे', d: 'दाता (Donor)', dd: 'होटल, रेस्तरां, कैटरर्स, समारोह हॉल और घर', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालय, एनजीओ और सामुदायिक रसोई', v: 'डिलीवरी पार्टनर', vd: 'भोजन पहुँचाने वाले स्वयंसेवक', a: 'एडमिन', ad: 'खातों का सत्यापन और प्रभाव रिपोर्ट देखें' },
-        kn: { role: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tag: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ', d: 'ದಾನಿ (Donor)', dd: 'ಹೋಟೆಲ್‌ಗಳು, ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು, ಕ್ಯಾಟರರ್‌ಗಳು ಮತ್ತು ಮನೆಗಳು', r: 'ಸ್ವೀಕರಿಸುವವರು (Receiver)', rd: 'ವೃದ್ಧಾಶ್ರಮಗಳು, ಅನಾಥಾಶ್ರಮಗಳು ಮತ್ತು ಎನ್‌ಜಿಒಗಳು', v: 'ಡೆಲಿವರಿ ಪಾಲುದಾರ', vd: 'ಆಹಾರ ತಲುಪಿಸುವ ಸ್ವಯಂಸೇವಕರು', a: 'ನಿರ್ವಾಹಕ (Admin)', ad: 'ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವರದಿಗಳನ್ನು ನೋಡಿ' },
-        te: { role: 'మీ పాత్రను ఎంచుకోండి', tag: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు', d: 'దాత (Donor)', dd: 'హోటళ్ళు, రెస్టారెంట్లు, క్యాటరర్లు & గృహాలు', r: 'స్వీకర్త (Receiver)', rd: 'వృద్ధాశ్రమాలు, అనాథాశ్రమాలు & NGO లు', v: 'డెలివరీ భాగస్వామి', vd: 'ఆహారం అందించే వాలంటీర్లు', a: 'అడ్మిన్', ad: 'ఖాతాలను ధృవీకరించండి మరియు నివేదికలు చూడండి' },
-        ta: { role: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tag: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது', d: 'நன்கொடையாளர் (Donor)', dd: 'ஹோட்டல்கள், உணவகங்கள், கேட்டரர்கள் & வீடுகள்', r: 'பெறுநர் (Receiver)', rd: 'முதியோர் இல்லங்கள், அனாதை இல்லங்கள் & NGOக்கள்', v: 'டெலிவரி கூட்டாளர்', vd: 'உணவு வழங்கும் தன்னார்வலர்கள்', a: 'நிர்வாகி (Admin)', ad: 'கணக்குகளை சரிபார்த்து அறிக்கைகளைப் பார்க்கவும்' },
-        mr: { role: 'तुमची भूमिका निवडा', tag: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये', d: 'दाता (Donor)', dd: 'हॉटेल्स, रेस्टॉरंट्स, केटरर्स आणि घरे', r: 'प्राप्तकर्ता (Receiver)', rd: 'वृद्धाश्रम, अनाथालये, स्वयंसेवी संस्था', v: 'डिलिव्हरी पार्टनर', vd: 'अन्न पोहोचवणारे स्वयंसेवक', a: 'अ‍ॅडमिन', ad: 'खाती तपासा आणि अहवाल पहा' }
-      };
-      const t = i18n[code] || i18n.en;
+      currentLang = code || 'en';
+      const t = LANG_DICT[currentLang] || LANG_DICT.en;
       document.getElementById('lblChooseRole').textContent = t.role;
       document.getElementById('lblTagline').textContent = t.tag;
       document.getElementById('lblDonor').textContent = t.d;
@@ -459,6 +509,11 @@
       document.getElementById('lblDeliveryDesc').textContent = t.vd;
       document.getElementById('lblAdmin').textContent = t.a;
       document.getElementById('lblAdminDesc').textContent = t.ad;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+      document.getElementById('chatInput').placeholder = t.aiPh;
     }
 
     function switchSubTab(role, tab, btn) {
@@ -639,9 +694,10 @@
       const box = document.getElementById('chatMsgs');
       box.innerHTML += `<div class="card" style="padding:8px 12px; box-shadow:none; background:var(--emerald); color:#fff; align-self:flex-end;">${q}</div>`;
       const l = q.toLowerCase();
-      const ans = l.includes('donate') ? 'Choose Donor, enter food details, tick the safety check, and click Post Surplus Food.'
-        : l.includes('near') || l.includes('find') ? 'Open Receiver to browse nearby surplus food drops and claim in one click.'
-        : 'Keep hot food above 60°C or chilled below 5°C in clean covered containers.';
+      const t = LANG_DICT[currentLang] || LANG_DICT.en;
+      const ans = (l.includes('donate') || l.includes('दान') || l.includes('ದಾನ') || l.includes('దానం') || l.includes('தானம்') || l.includes('अन्नदान')) ? t.ansDonate
+        : (l.includes('near') || l.includes('find') || l.includes('खोज') || l.includes('ಹುಡುಕಿ') || l.includes('ఆహారం') || l.includes('தேடு') || l.includes('शोधा')) ? t.ansNear
+        : t.ansSafety;
       box.innerHTML += `<div class="card" style="padding:8px 12px; box-shadow:none;">${ans}</div>`;
       box.scrollTop = box.scrollHeight;
     }
