@@ -4,197 +4,384 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ShareBite — Share a Bite, Share Hope</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
+      --surface-2: #f1f5f9;
       --text: #0f172a;
       --muted: #64748b;
       --border: rgba(148, 163, 184, 0.28);
       --emerald: #10b981;
-      --lime: #84cc16;
       --orange: #f97316;
       --indigo: #6366f1;
+      --red: #ef4444;
     }
     body.dark {
       --bg: #020617;
       --surface: #0f172a;
+      --surface-2: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: rgba(148, 163, 184, 0.18);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; transition: 0.25s; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
-    .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 20; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; color: var(--emerald); }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; transition: 0.2s; }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 30; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; color: var(--emerald); cursor: pointer; }
     .logo-pill { background: linear-gradient(135deg, var(--emerald), var(--orange)); color: #fff; padding: 5px 10px; border-radius: 10px; font-size: 13px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
     .btn { border: none; border-radius: 999px; padding: 9px 18px; font-weight: 700; cursor: pointer; font-size: 13.5px; transition: 0.15s; }
     .btn-primary { background: linear-gradient(90deg, var(--emerald), #059669); color: #fff; }
     .btn-accent { background: linear-gradient(90deg, var(--orange), #ea580c); color: #fff; }
     .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
-    .hero { text-align: center; padding: 48px 16px 32px; }
-    .badge { display: inline-block; background: rgba(16,185,129,0.14); color: var(--emerald); font-weight: 800; font-size: 12px; padding: 5px 14px; border-radius: 999px; margin-bottom: 14px; }
-    .hero h1 { font-size: 40px; font-weight: 900; margin-bottom: 10px; }
-    .hero p { color: var(--muted); max-width: 680px; margin: 0 auto 22px; font-size: 16px; }
-    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
-    .tech-pill { background: var(--surface); border: 1px solid var(--border); padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px; }
-    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 9px 20px; border-radius: 999px; font-weight: 700; cursor: pointer; }
-    .tab-btn.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-    .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: 0 10px 28px rgba(15,23,42,0.06); }
-    .kpi { text-align: center; }
-    .kpi .val { font-size: 32px; font-weight: 900; color: var(--emerald); }
-    .kpi .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); margin: 6px 0 12px; font-size: 14px; }
-    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(16,185,129,0.16); color: var(--emerald); }
-    .status-pill.orange { background: rgba(249,115,22,0.16); color: var(--orange); }
-    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 14px; overflow-x: auto; font-size: 13px; margin-top: 10px; }
-    .hidden { display: none; }
+    .chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: 0 10px 26px rgba(15,23,42,0.06); }
+    .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); margin: 5px 0 12px; font-size: 14px; }
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 24px; }
+    .role-card { text-align: center; cursor: pointer; transition: 0.2s; }
+    .role-card:hover { transform: translateY(-4px); border-color: var(--emerald); }
+    .circle-icon { width: 54px; height: 54px; border-radius: 999px; color: #fff; font-weight: 900; font-size: 22px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .bento-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+    .bento-split { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-val { font-size: 30px; font-weight: 900; color: var(--emerald); }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(16,185,129,0.16); color: var(--emerald); }
+    .pill.orange { background: rgba(249,115,22,0.16); color: var(--orange); }
+    .pill.red { background: rgba(239,68,68,0.16); color: var(--red); }
+    .hidden { display: none !important; }
+    #deliveryMap { height: 420px; width: 100%; border-radius: 16px; }
+    .fab-ai { position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border-radius: 999px; border: none; background: linear-gradient(135deg, var(--emerald), var(--orange)); color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(16,185,129,0.38); z-index: 50; }
+    .chat-box { position: fixed; right: 24px; bottom: 94px; width: 340px; max-height: 440px; display: flex; flex-direction: column; z-index: 50; }
+    @media (max-width: 820px) { .bento-2, .bento-split { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <nav class="nav">
-    <div class="brand"><span class="logo-pill">SB</span> ShareBite</div>
+    <div class="brand" onclick="goHome()"><span class="logo-pill">SB</span> ShareBite</div>
     <div style="display:flex; gap:10px; align-items:center;">
-      <button class="btn btn-outline" onclick="document.body.classList.toggle('dark')">Toggle Dark Mode</button>
+      <span id="activeRoleBadge" class="pill hidden"></span>
+      <button id="switchRoleBtn" class="btn btn-outline hidden" onclick="goHome()">Switch Role</button>
+      <button class="btn btn-outline" onclick="document.body.classList.toggle('dark')">Dark Mode</button>
     </div>
   </nav>
 
   <div class="container">
-    <section class="hero">
-      <span class="badge">RESCUE FOOD • FEED HOPE</span>
-      <h1>No food wasted, no one hungry.</h1>
-      <p>ShareBite connects surplus food from hotels, caterers, and events with old age homes, orphanages, and community kitchens — built with pure Java 17, JavaFX 21, and MySQL JDBC.</p>
-      <div class="pills">
-        <span class="tech-pill">Java 17+</span>
-        <span class="tech-pill">JavaFX 21 (FXML + CSS)</span>
-        <span class="tech-pill">MySQL + Plain JDBC</span>
-        <span class="tech-pill">Haversine + Leaflet OSRM</span>
-        <span class="tech-pill">6-Language i18n</span>
-        <span class="tech-pill">AI Chatbot + Offline FAQ</span>
+    <!-- HOME / ROLE SELECTION -->
+    <section id="view-home">
+      <div style="text-align:center; padding: 28px 10px 10px;">
+        <span class="pill">RESCUE FOOD • FEED HOPE</span>
+        <h1 style="font-size:38px; font-weight:900; margin:10px 0 8px;">No food wasted, no one hungry.</h1>
+        <p style="color:var(--muted); max-width:620px; margin:0 auto;">Choose your role to post surplus meals, claim nearby food, deliver to shelters, or manage the platform.</p>
       </div>
-    </section>
-
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('donor', this)">Donor</button>
-      <button class="tab-btn" onclick="showTab('receiver', this)">Receiver</button>
-      <button class="tab-btn" onclick="showTab('delivery', this)">Delivery Partner</button>
-      <button class="tab-btn" onclick="showTab('admin', this)">Admin</button>
-    </div>
-
-    <!-- DONOR TAB -->
-    <section id="tab-donor" class="bento-grid">
-      <div class="card">
-        <h3 style="margin-bottom:10px;">Post Surplus Food (Live Demo)</h3>
-        <label>Food Name</label>
-        <input id="foodName" class="input" placeholder="e.g., Veg Pulao & Paneer Curry" />
-        <label>Servings</label>
-        <input id="foodQty" class="input" type="number" value="40" />
-        <label>Pickup Address</label>
-        <input id="foodAddr" class="input" value="MG Road, Bengaluru" />
-        <button class="btn btn-primary" style="width:100%;" onclick="postFood()">Post Surplus Food</button>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:12px;">Active Food Drops</h3>
-        <div id="dropsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </section>
-
-    <!-- RECEIVER TAB -->
-    <section id="tab-receiver" class="bento-grid hidden">
-      <div class="card">
-        <h3>Available Nearby Food</h3>
-        <p style="color:var(--muted); font-size:13px; margin:6px 0 14px;">Sorted nearest-first using the Haversine distance formula.</p>
-        <div id="receiverList" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </section>
-
-    <!-- DELIVERY TAB -->
-    <section id="tab-delivery" class="bento-grid hidden">
-      <div class="card">
-        <h3>Zomato-Style Live Delivery Tracker</h3>
-        <p style="color:var(--muted); font-size:13px; margin:6px 0 14px;">3-Stage Stepper: Heading to Pickup → Picked Up → Out for Delivery</p>
-        <div class="card" style="box-shadow:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong>Chicken Biryani (50 meals)</strong>
-            <span class="status-pill orange" id="riderStage">1. Heading to Pickup</span>
-          </div>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">● Pickup: MG Road → ▼ Drop: Indiranagar (1.37 km)</p>
-          <button class="btn btn-accent" onclick="advanceRider()">Advance Delivery Stage</button>
+      <div class="role-grid">
+        <div class="card role-card" onclick="openRole('donor')">
+          <div class="circle-icon" style="background:linear-gradient(135deg,#10b981,#059669);">D</div>
+          <h3>Donor</h3>
+          <p style="color:var(--muted); font-size:13px; margin-top:6px;">Restaurants, hotels, caterers, events &amp; households</p>
+        </div>
+        <div class="card role-card" onclick="openRole('receiver')">
+          <div class="circle-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">R</div>
+          <h3>Receiver</h3>
+          <p style="color:var(--muted); font-size:13px; margin-top:6px;">Old age homes, orphanages, NGOs &amp; community kitchens</p>
+        </div>
+        <div class="card role-card" onclick="openRole('delivery')">
+          <div class="circle-icon" style="background:linear-gradient(135deg,#14b8a6,#0f766e);">V</div>
+          <h3>Delivery Partner</h3>
+          <p style="color:var(--muted); font-size:13px; margin-top:6px;">Volunteer riders delivering meals to shelters</p>
+        </div>
+        <div class="card role-card" onclick="openRole('admin')">
+          <div class="circle-icon" style="background:linear-gradient(135deg,#6366f1,#4338ca);">A</div>
+          <h3>Admin</h3>
+          <p style="color:var(--muted); font-size:13px; margin-top:6px;">Verify partners &amp; monitor live impact</p>
         </div>
       </div>
     </section>
 
-    <!-- ADMIN TAB -->
-    <section id="tab-admin" class="bento-grid hidden">
-      <div class="card kpi"><div class="val" id="kpiMeals">110</div><div class="lbl">Total Meals Rescued</div></div>
-      <div class="card kpi"><div class="val">5</div><div class="lbl">Verified Partners</div></div>
-      <div class="card kpi"><div class="val" style="color:var(--orange);">1</div><div class="lbl">Pending Approvals</div></div>
+    <!-- DONOR VIEW -->
+    <section id="view-donor" class="hidden">
+      <div class="bento-2">
+        <div class="card">
+          <h2 style="margin-bottom:12px;">Post Surplus Food</h2>
+          <label>Food Name</label>
+          <input id="dName" class="input" placeholder="e.g., Veg Pulao & Paneer Curry" oninput="updatePreview()" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button class="chip active" onclick="setFoodType('Vegetarian', this)">● Vegetarian</button>
+            <button class="chip" onclick="setFoodType('Non-Vegetarian', this)">▲ Non-Vegetarian</button>
+            <button class="chip" onclick="setFoodType('Vegan', this)">✦ Vegan</button>
+          </div>
+          <label>Quantity (Servings)</label>
+          <input id="dQty" class="input" type="number" value="40" oninput="updatePreview()" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button class="chip" onclick="setQty(25)">25</button>
+            <button class="chip" onclick="setQty(50)">50</button>
+            <button class="chip" onclick="setQty(100)">100</button>
+            <button class="chip" onclick="setQty(150)">150 servings</button>
+          </div>
+          <label>Pickup Window</label>
+          <input id="dWin" class="input" value="7:00 PM - 9:00 PM" oninput="updatePreview()" />
+          <label>Pickup Address</label>
+          <input id="dAddr" class="input" value="MG Road, Bengaluru" oninput="updatePreview()" />
+          <label style="display:flex; gap:8px; align-items:center; margin-bottom:14px; font-size:13px;">
+            <input type="checkbox" id="dSafe" checked /> I confirm food is freshly prepared, hygienic &amp; safe to eat
+          </label>
+          <button class="btn btn-primary" style="width:100%;" onclick="postFood()">Post Surplus Food</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <span class="pill">LIVE DROP PREVIEW</span>
+            <h3 id="prevTitle" style="margin:10px 0 8px;">Your Surplus Dish</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <span id="prevType" class="pill">● Vegetarian</span>
+              <span id="prevQty" class="pill orange">40 Servings</span>
+            </div>
+            <p id="prevWin" style="font-size:13px; color:var(--muted);">Window: 7:00 PM - 9:00 PM</p>
+            <p id="prevAddr" style="font-size:13px; color:var(--muted);">Pickup: MG Road, Bengaluru</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:10px;">Your Posted Donations</h3>
+            <div id="donorHistory" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="card" style="margin-top:28px;">
-      <h3>Run the Full JavaFX Desktop App Locally</h3>
-      <pre>mvn test
-mvn javafx:run</pre>
+    <!-- RECEIVER VIEW -->
+    <section id="view-receiver" class="hidden">
+      <div class="card" style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input id="rSearch" class="input" style="max-width:260px; margin:0;" placeholder="Search food..." oninput="renderAll()" />
+        <select id="rType" class="input" style="max-width:170px; margin:0;" onchange="renderAll()">
+          <option value="ALL">All Types</option>
+          <option value="Vegetarian">Vegetarian</option>
+          <option value="Non-Vegetarian">Non-Vegetarian</option>
+          <option value="Vegan">Vegan</option>
+        </select>
+      </div>
+      <div id="receiverFeed" class="role-grid"></div>
+    </section>
+
+    <!-- DELIVERY VIEW -->
+    <section id="view-delivery" class="hidden">
+      <div class="bento-split">
+        <div class="card">
+          <h3 style="margin-bottom:8px;">Active Delivery Tracker</h3>
+          <p id="delivFood" style="font-weight:800; margin-bottom:6px;">Chicken Biryani (50 meals)</p>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">● Pickup: MG Road → ▼ Drop: Indiranagar (1.37 km)</p>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:14px;">
+            <span id="delivStagePill" class="pill orange">1. Heading to Pickup</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="advanceDelivery()">Advance Stage</button>
+            <button class="btn btn-accent" onclick="simulateRider()">Simulate Rider</button>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div id="deliveryMap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="hidden">
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-val" id="admMeals">50</div><div style="color:var(--muted); font-size:13px;">Total Meals Rescued</div></div>
+        <div class="card"><div class="kpi-val" id="admActive" style="color:var(--indigo);">1</div><div style="color:var(--muted); font-size:13px;">Active Deliveries</div></div>
+        <div class="card"><div class="kpi-val" id="admUsers">4</div><div style="color:var(--muted); font-size:13px;">Verified Partners</div></div>
+        <div class="card"><div class="kpi-val" id="admPending" style="color:var(--orange);">1</div><div style="color:var(--muted); font-size:13px;">Pending Approvals</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Partner Approvals</h3>
+        <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
     </section>
   </div>
 
+  <!-- FLOATING AI CHATBOT -->
+  <button class="fab-ai" onclick="toggleChat()">✦ AI</button>
+  <div id="chatBox" class="card chat-box hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>ShareBite Helper</strong>
+      <button class="chip" onclick="toggleChat()">✕</button>
+    </div>
+    <div id="chatMsgs" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; max-height:240px; font-size:13px;">
+      <div class="card" style="padding:8px 12px; box-shadow:none;">Hi! Ask me how to donate, claim food, or check food safety tips.</div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+      <button class="chip" onclick="askBot('How do I donate?')">Donate</button>
+      <button class="chip" onclick="askBot('Find food near me')">Find food</button>
+      <button class="chip" onclick="askBot('Food safety tips')">Safety</button>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <input id="chatInput" class="input" style="margin:0;" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="btn btn-primary" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const drops = [
-      { name: 'Veg Pulao & Paneer Curry', qty: 60, addr: 'MG Road, Bengaluru', status: 'Posted' },
-      { name: 'Chicken Biryani', qty: 50, addr: 'Jayanagar, Bengaluru', status: 'Claimed' }
-    ];
-    let stageIdx = 0;
+    const state = {
+      foodType: 'Vegetarian',
+      drops: JSON.parse(localStorage.getItem('sb_drops') || 'null') || [
+        { id: 1, name: 'Veg Pulao & Paneer Curry', type: 'Vegetarian', qty: 60, win: '7:00 PM - 9:00 PM', addr: 'MG Road, Bengaluru', dist: 1.4, status: 'Posted' },
+        { id: 2, name: 'Chicken Biryani', type: 'Non-Vegetarian', qty: 50, win: '6:30 PM - 8:00 PM', addr: 'Jayanagar, Bengaluru', dist: 3.7, status: 'Claimed' }
+      ],
+      users: [
+        { name: 'Grand Palace Hotel', role: 'Donor', status: 'APPROVED' },
+        { name: 'Shanti Old Age Home', role: 'Receiver', status: 'APPROVED' },
+        { name: 'Balaji Anath Ashram', role: 'Receiver', status: 'PENDING' },
+        { name: 'Ravi Volunteer', role: 'Delivery Partner', status: 'APPROVED' }
+      ],
+      stageIdx: 0
+    };
     const stages = ['1. Heading to Pickup', '2. Picked Up Order', '3. Out for Delivery', 'Delivered ✓'];
+    let map, riderMarker, simTimer;
 
-    function render() {
-      const dEl = document.getElementById('dropsList');
-      const rEl = document.getElementById('receiverList');
-      dEl.innerHTML = drops.map(d => `<div class="card" style="padding:12px; box-shadow:none;">
-        <div style="display:flex; justify-content:space-between;"><strong>${d.name}</strong><span class="status-pill">${d.status}</span></div>
-        <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${d.qty} servings • ${d.addr}</div>
-      </div>`).join('');
+    function save() { localStorage.setItem('sb_drops', JSON.stringify(state.drops)); }
 
-      rEl.innerHTML = drops.filter(d => d.status === 'Posted').map((d, i) => `<div class="card" style="padding:12px; box-shadow:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div><strong>${d.name}</strong><div style="font-size:12.5px; color:var(--muted);">${d.qty} servings • ${d.addr}</div></div>
-          <button class="btn btn-accent" onclick="claimFood('${d.name}')">Claim Food</button>
-        </div>
-      </div>`).join('') || '<p style="color:var(--muted);">All current drops claimed!</p>';
+    function goHome() {
+      ['home','donor','receiver','delivery','admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('activeRoleBadge').classList.add('hidden');
+      document.getElementById('switchRoleBtn').classList.add('hidden');
+    }
 
-      const claimedMeals = drops.filter(d => d.status !== 'Posted').reduce((s, d) => s + Number(d.qty), 0);
-      document.getElementById('kpiMeals').textContent = claimedMeals;
+    function openRole(role) {
+      ['home','donor','receiver','delivery','admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + role).classList.remove('hidden');
+      const badge = document.getElementById('activeRoleBadge');
+      badge.textContent = role.toUpperCase();
+      badge.classList.remove('hidden');
+      document.getElementById('switchRoleBtn').classList.remove('hidden');
+      renderAll();
+      if (role === 'delivery') initDeliveryMap();
+    }
+
+    function setFoodType(t, btn) {
+      state.foodType = t;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      updatePreview();
+    }
+
+    function setQty(q) { document.getElementById('dQty').value = q; updatePreview(); }
+
+    function updatePreview() {
+      document.getElementById('prevTitle').textContent = document.getElementById('dName').value.trim() || 'Your Surplus Dish';
+      document.getElementById('prevType').textContent = state.foodType;
+      document.getElementById('prevQty').textContent = (document.getElementById('dQty').value || 0) + ' Servings';
+      document.getElementById('prevWin').textContent = 'Window: ' + (document.getElementById('dWin').value || '-');
+      document.getElementById('prevAddr').textContent = 'Pickup: ' + (document.getElementById('dAddr').value || '-');
     }
 
     function postFood() {
-      const name = document.getElementById('foodName').value.trim();
-      const qty = Number(document.getElementById('foodQty').value) || 25;
-      const addr = document.getElementById('foodAddr').value.trim() || 'Bengaluru';
-      if (!name) return alert('Enter a food name!');
-      drops.unshift({ name, qty, addr, status: 'Posted' });
-      document.getElementById('foodName').value = '';
-      render();
+      if (!document.getElementById('dSafe').checked) return alert('Please confirm the food-safety checklist.');
+      const name = document.getElementById('dName').value.trim();
+      if (!name) return alert('Please enter a food name.');
+      state.drops.unshift({
+        id: Date.now(), name, type: state.foodType,
+        qty: Number(document.getElementById('dQty').value) || 25,
+        win: document.getElementById('dWin').value,
+        addr: document.getElementById('dAddr').value,
+        dist: (Math.random() * 4 + 0.8).toFixed(1), status: 'Posted'
+      });
+      document.getElementById('dName').value = '';
+      save(); renderAll(); updatePreview();
     }
 
-    function claimFood(name) {
-      const item = drops.find(d => d.name === name && d.status === 'Posted');
-      if (item) { item.status = 'Claimed'; render(); }
+    function claimFood(id) {
+      const d = state.drops.find(x => x.id === id);
+      if (d) { d.status = 'Claimed'; save(); renderAll(); }
     }
 
-    function advanceRider() {
-      stageIdx = (stageIdx + 1) % stages.length;
-      document.getElementById('riderStage').textContent = stages[stageIdx];
+    function approveUser(idx) {
+      state.users[idx].status = 'APPROVED';
+      renderAll();
     }
 
-    function showTab(name, btn) {
-      ['donor','receiver','delivery','admin'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function renderAll() {
+      document.getElementById('donorHistory').innerHTML = state.drops.map(d => `
+        <div class="card" style="padding:12px; box-shadow:none;">
+          <div style="display:flex; justify-content:space-between;"><strong>${d.name}</strong><span class="pill">${d.status}</span></div>
+          <div style="font-size:12.5px; color:var(--muted);">${d.qty} servings • ${d.addr}</div>
+        </div>`).join('');
+
+      const q = (document.getElementById('rSearch').value || '').toLowerCase();
+      const t = document.getElementById('rType').value;
+      const avail = state.drops.filter(d => d.status === 'Posted' && d.name.toLowerCase().includes(q) && (t === 'ALL' || d.type === t));
+      document.getElementById('receiverFeed').innerHTML = avail.map(d => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span class="pill">${d.type}</span><span class="pill orange">${d.dist} km</span>
+          </div>
+          <h3 style="margin-bottom:6px;">${d.name}</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">${d.qty} Servings • ${d.addr}</p>
+          <button class="btn btn-accent" style="width:100%;" onclick="claimFood(${d.id})">Claim Food</button>
+        </div>`).join('') || '<p style="color:var(--muted);">No matching surplus food drops right now.</p>';
+
+      const rescued = state.drops.filter(d => d.status !== 'Posted').reduce((s, d) => s + Number(d.qty), 0);
+      document.getElementById('admMeals').textContent = rescued;
+      document.getElementById('admActive').textContent = state.drops.filter(d => d.status === 'Claimed').length;
+      document.getElementById('admUsers').textContent = state.users.filter(u => u.status === 'APPROVED').length;
+      document.getElementById('admPending').textContent = state.users.filter(u => u.status === 'PENDING').length;
+
+      document.getElementById('adminUsersList').innerHTML = state.users.map((u, i) => `
+        <div class="card" style="padding:12px; box-shadow:none; display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>${u.name}</strong> <span style="color:var(--muted); font-size:12.5px;">(${u.role})</span></div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="pill ${u.status === 'PENDING' ? 'orange' : ''}">${u.status}</span>
+            ${u.status === 'PENDING' ? `<button class="btn btn-primary" style="padding:5px 12px;" onclick="approveUser(${i})">Approve</button>` : ''}
+          </div>
+        </div>`).join('');
     }
-    render();
+
+    function initDeliveryMap() {
+      if (map) { setTimeout(() => map.invalidateSize(), 150); return; }
+      map = L.map('deliveryMap').setView([12.9716, 77.5946], 13);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
+      riderMarker = L.circleMarker([12.9716, 77.5946], { radius: 9, color: '#0f766e', fillColor: '#f97316', fillOpacity: 1, weight: 3 }).addTo(map).bindPopup('You (Live Rider)');
+      L.marker([12.9756, 77.6066]).addTo(map).bindPopup('Pickup: MG Road');
+      L.marker([12.9784, 77.6408]).addTo(map).bindPopup('Drop: Indiranagar');
+      L.polyline([[12.9716, 77.5946], [12.9756, 77.6066], [12.9784, 77.6408]], { color: '#10b981', weight: 4 }).addTo(map);
+    }
+
+    function advanceDelivery() {
+      state.stageIdx = (state.stageIdx + 1) % stages.length;
+      document.getElementById('delivStagePill').textContent = stages[state.stageIdx];
+    }
+
+    function simulateRider() {
+      if (simTimer) { clearInterval(simTimer); simTimer = null; return; }
+      let step = 0;
+      simTimer = setInterval(() => {
+        step++;
+        if (step > 15) { clearInterval(simTimer); simTimer = null; return; }
+        const lat = 12.9716 + (12.9784 - 12.9716) * (step / 15);
+        const lng = 77.5946 + (77.6408 - 77.5946) * (step / 15);
+        riderMarker.setLatLng([lat, lng]);
+      }, 450);
+    }
+
+    function toggleChat() { document.getElementById('chatBox').classList.toggle('hidden'); }
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      if (!inp.value.trim()) return;
+      askBot(inp.value.trim());
+      inp.value = '';
+    }
+    function askBot(q) {
+      const box = document.getElementById('chatMsgs');
+      box.innerHTML += `<div class="card" style="padding:8px 12px; box-shadow:none; background:var(--emerald); color:#fff; align-self:flex-end;">${q}</div>`;
+      const l = q.toLowerCase();
+      const ans = l.includes('donate') ? 'Choose Donor, enter food details, tick the safety check, and click Post Surplus Food.'
+        : l.includes('near') || l.includes('find') ? 'Open Receiver to browse nearby surplus food drops sorted by distance.'
+        : 'Keep hot food above 60°C or chilled below 5°C in clean covered containers.';
+      box.innerHTML += `<div class="card" style="padding:8px 12px; box-shadow:none;">${ans}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+    renderAll();
   </script>
 </body>
 </html>
