@@ -240,6 +240,10 @@
             <input id="dAddr" class="input" value="MG Road, Bengaluru" oninput="updateDonorPreview()" />
             <label data-i18n="lblDonorPhone">Your Phone (for Delivery Appreciation SMS)</label>
             <input id="dPhone" class="input" placeholder="+919876543210" />
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+              <button type="button" class="chip" data-i18n="detectGps" onclick="detectUserGps('donor')">📍 Detect My GPS</button>
+              <span id="dGpsLabel" style="font-size:12px; color:var(--muted);">GPS: 12.9756, 77.6066</span>
+            </div>
             <label style="display:flex; gap:8px; align-items:center; margin:10px 0 14px; font-size:13px;">
               <input type="checkbox" id="dSafe" checked /> <span data-i18n="safetyCheck">Food is freshly prepared, hygienic &amp; safe to eat</span>
             </label>
@@ -297,6 +301,8 @@
             <option value="Vegan" data-i18n="vegan">Vegan</option>
           </select>
           <input id="rPhone" class="input" style="max-width:220px; margin:0;" placeholder="Receiver Phone (+91... for SMS)" />
+          <button type="button" class="chip" data-i18n="detectGps" onclick="detectUserGps('receiver')">📍 Detect My GPS</button>
+          <span id="rGpsLabel" style="font-size:12px; color:var(--muted);">GPS: 12.9784, 77.6408</span>
         </div>
         <div id="receiverFeed" class="feed-grid"></div>
       </section>
@@ -406,6 +412,7 @@
     let currentRole = 'Donor', currentLang = 'en', isRegisterMode = false, currentUser = null;
     let donorFoodType = 'Vegetarian', map, riderPin, targetPin, routeLine, simTimer;
     let activeTask = null, deliveryStage = 1, riderPos = [12.9716, 77.5946], roadWaypoints = [];
+    let donorGps = [12.9756, 77.6066], receiverGps = [12.9784, 77.6408];
     const chatHistory = [];
 
     const state = {
@@ -458,7 +465,8 @@
         toastApproved: 'Partner approved across all admins!',
         recPhonePh: 'Your Phone (+91... required for SMS)',
         errNeedDonorPhone: 'Please enter your phone number (e.g. +919876543210) to receive delivery SMS!',
-        errNeedRecPhone: 'Please enter your phone number (e.g. +919876543210) before claiming food!'
+        errNeedRecPhone: 'Please enter your phone number (e.g. +919876543210) before claiming food!',
+        detectGps: '📍 Detect My Location', toastGpsOk: 'Location updated!'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -495,7 +503,8 @@
         toastApproved: 'सभी एडमिन के लिए पार्टनर स्वीकृत हो गया!',
         recPhonePh: 'आपका फ़ोन (+91... SMS के लिए अनिवार्य)',
         errNeedDonorPhone: 'डिलीवरी SMS पाने के लिए कृपया अपना फ़ोन नंबर (+91...) दर्ज करें!',
-        errNeedRecPhone: 'भोजन क्लेम करने से पहले कृपया अपना फ़ोन नंबर (+91...) दर्ज करें!'
+        errNeedRecPhone: 'भोजन क्लेम करने से पहले कृपया अपना फ़ोन नंबर (+91...) दर्ज करें!',
+        detectGps: '📍 मेरा स्थान पता करें', toastGpsOk: 'स्थान अपडेट हो गया!'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -532,7 +541,8 @@
         toastApproved: 'ಪಾಲುದಾರರನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ!',
         recPhonePh: 'ನಿಮ್ಮ ಫೋನ್ (+91... SMS ಗಾಗಿ ಕಡ್ಡಾಯ)',
         errNeedDonorPhone: 'ಡೆಲಿವರಿ SMS ಪಡೆಯಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ (+91...) ನಮೂದಿಸಿ!',
-        errNeedRecPhone: 'ಆಹಾರ ಕ್ಲೈಮ್ ಮಾಡುವ ಮೊದಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ (+91...) ನಮೂದಿಸಿ!'
+        errNeedRecPhone: 'ಆಹಾರ ಕ್ಲೈಮ್ ಮಾಡುವ ಮೊದಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ (+91...) ನಮೂದಿಸಿ!',
+        detectGps: '📍 ನನ್ನ ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಿ', toastGpsOk: 'ಸ್ಥಳವನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ!'
       },
       te: {
         darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
@@ -569,7 +579,8 @@
         toastApproved: 'భాగస్వామి ఆమోదించబడ్డారు!',
         recPhonePh: 'మీ ఫోన్ (+91... SMS కోసం తప్పనిసరి)',
         errNeedDonorPhone: 'డెలివరీ SMS పొందడానికి దయచేసి మీ ఫోన్ నంబర్ (+91...) నమోదు చేయండి!',
-        errNeedRecPhone: 'ఆహారం క్లెయిమ్ చేయడానికి ముందు మీ ఫోన్ నంబర్ (+91...) నమోదు చేయండి!'
+        errNeedRecPhone: 'ఆహారం క్లెయిమ్ చేయడానికి ముందు మీ ఫోన్ నంబర్ (+91...) నమోదు చేయండి!',
+        detectGps: '📍 నా స్థానాన్ని గుర్తించండి', toastGpsOk: 'స్థానం అప్‌డేట్ అయింది!'
       },
       ta: {
         darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
@@ -606,7 +617,8 @@
         toastApproved: 'பங்குதாரர் அனுமதிக்கப்பட்டார்!',
         recPhonePh: 'உங்கள் எண் (+91... SMS க்கு அவசியம்)',
         errNeedDonorPhone: 'டெலிவரி SMS பெற உங்கள் தொலைபேசி எண்ணை (+91...) உள்ளிடவும்!',
-        errNeedRecPhone: 'உணவைப் பெறுவதற்கு முன் உங்கள் தொலைபேசி எண்ணை (+91...) உள்ளிடவும்!'
+        errNeedRecPhone: 'உணவைப் பெறுவதற்கு முன் உங்கள் தொலைபேசி எண்ணை (+91...) உள்ளிடவும்!',
+        detectGps: '📍 என் இருப்பிடத்தைக் கண்டறி', toastGpsOk: 'இருப்பிடம் புதுப்பிக்கப்பட்டது!'
       },
       mr: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
@@ -643,7 +655,8 @@
         toastApproved: 'पार्टनर मंजूर झाला!',
         recPhonePh: 'तुमचा फोन (+91... SMS साठी आवश्यक)',
         errNeedDonorPhone: 'डिलिव्हरी SMS मिळवण्यासाठी कृपया तुमचा फोन नंबर (+91...) टाका!',
-        errNeedRecPhone: 'अन्न क्लेम करण्यापूर्वी कृपया तुमचा फोन नंबर (+91...) टाका!'
+        errNeedRecPhone: 'अन्न क्लेम करण्यापूर्वी कृपया तुमचा फोन नंबर (+91...) टाका!',
+        detectGps: '📍 माझे स्थान शोधा', toastGpsOk: 'स्थान अपडेट झाले!'
       }
     };
 
@@ -862,9 +875,14 @@
         if (dRes.ok) {
           const rows = await dRes.json();
           state.donations = rows.map(r => ({
-            id: r.id, donorName: r.donor_name, donorPhone: r.donor_phone || '', name: r.name, type: r.food_type, qty: r.qty,
+            id: r.id, donorName: r.donor_name, donorPhone: r.donor_phone || '',
+            donorLat: Number(r.donor_lat || 12.9756), donorLng: Number(r.donor_lng || 77.6066),
+            name: r.name, type: r.food_type, qty: r.qty,
             win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status,
-            receiver: r.receiver, receiverPhone: r.receiver_phone || '', volunteer: r.volunteer_name
+            receiver: r.receiver, receiverPhone: r.receiver_phone || '',
+            receiverLat: Number(r.receiver_lat || 12.9784), receiverLng: Number(r.receiver_lng || 77.6408),
+            volunteer: r.volunteer_name,
+            volunteerLat: Number(r.volunteer_lat || 12.9716), volunteerLng: Number(r.volunteer_lng || 77.5946)
           }));
         }
         if (uRes.ok) state.users = await uRes.json();
@@ -907,6 +925,22 @@
       document.getElementById('prevImpact').textContent = q + ' ' + tr('rescuedWord');
       document.getElementById('prevCo2').textContent = '~' + (q * 2.5).toFixed(1) + ' ' + tr('co2Word');
     }
+    function detectUserGps(who) {
+      if (!navigator.geolocation) return toast('GPS not supported on this browser');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        if (who === 'donor') {
+          donorGps = [lat, lng];
+          document.getElementById('dGpsLabel').textContent = `GPS: ${lat}, ${lng}`;
+        } else {
+          receiverGps = [lat, lng];
+          document.getElementById('rGpsLabel').textContent = `GPS: ${lat}, ${lng}`;
+        }
+        toast(tr('toastGpsOk'));
+      }, () => toast('Please allow Location permission in browser'));
+    }
+
     function isValidPhone(p) {
       return p && p.replace(/[^0-9]/g, '').length >= 10;
     }
@@ -919,7 +953,7 @@
       if (!isValidPhone(dPhone)) return toast(tr('errNeedDonorPhone'));
       const item = {
         id: Date.now(), donorName: currentUser ? currentUser.name : 'Donor',
-        donorPhone: dPhone,
+        donorPhone: dPhone, donorLat: donorGps[0], donorLng: donorGps[1],
         name, type: donorFoodType,
         qty: Number(document.getElementById('dQty').value) || 25,
         win: document.getElementById('dWin').value, addr: document.getElementById('dAddr').value,
@@ -963,12 +997,12 @@
       try {
         await fetch('/api/donations', {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, status: 'Claimed', receiver: recName, receiverPhone: recPhone })
+          body: JSON.stringify({ id, status: 'Claimed', receiver: recName, receiverPhone: recPhone, receiverLat: receiverGps[0], receiverLng: receiverGps[1] })
         });
         await syncFromNeon();
       } catch (_) {
         const d = state.donations.find(x => x.id === id);
-        if (d) { d.status = 'Claimed'; d.receiver = recName; d.receiverPhone = recPhone; }
+        if (d) { d.status = 'Claimed'; d.receiver = recName; d.receiverPhone = recPhone; d.receiverLat = receiverGps[0]; d.receiverLng = receiverGps[1]; }
       }
       renderReceiver(); toast(tr('toastClaimed'));
     }
@@ -1000,6 +1034,12 @@
             if (simTimer) return;
             riderPos = [pos.coords.latitude, pos.coords.longitude];
             riderPin.setLatLng(riderPos);
+            if (activeTask) {
+              fetch('/api/donations', {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: activeTask.id, volunteerLat: riderPos[0], volunteerLng: riderPos[1] })
+              }).catch(() => {});
+            }
           }, () => {}, { enableHighAccuracy: true });
         }
       } else { setTimeout(() => map.invalidateSize(), 150); }
@@ -1070,7 +1110,9 @@
       if (targetPin) map.removeLayer(targetPin);
       if (routeLine) map.removeLayer(routeLine);
       const isDrop = deliveryStage === 3;
-      const dest = isDrop ? [12.9784, 77.6408] : [12.9756, 77.6066];
+      const dest = isDrop
+        ? [activeTask.receiverLat || 12.9784, activeTask.receiverLng || 77.6408]
+        : [activeTask.donorLat || 12.9756, activeTask.donorLng || 77.6066];
       targetPin = L.marker(dest).addTo(map).bindTooltip(isDrop ? 'Drop: ' + activeTask.receiver : 'Pickup: ' + activeTask.addr);
       const url = `https://router.project-osrm.org/route/v1/driving/${riderPos[1]},${riderPos[0]};${dest[1]},${dest[0]}?overview=full&geometries=geojson`;
       fetch(url).then(r => r.json()).then(data => {
@@ -1089,6 +1131,12 @@
       simTimer = setInterval(() => {
         if (i >= roadWaypoints.length) { clearInterval(simTimer); simTimer = null; return; }
         riderPos = roadWaypoints[i]; riderPin.setLatLng(riderPos); i += step;
+        if (activeTask) {
+          fetch('/api/donations', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: activeTask.id, volunteerLat: riderPos[0], volunteerLng: riderPos[1] })
+          }).catch(() => {});
+        }
       }, 400);
     }
 
