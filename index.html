@@ -110,6 +110,7 @@
       <div class="brand" onclick="goRoleSelection()"><span class="brand-badge">SB</span> ShareBite <span id="topWelcome" style="color:var(--muted); font-size:13px; font-weight:600;"></span></div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <span id="liveSyncBadge" class="pill">● Live Sync</span>
+        <button class="chip" data-i18n="navSupport" onclick="openSupportPage()">💚 Impact &amp; Support</button>
         <select id="langSelect" class="input" style="width:auto; margin:0; padding:6px 10px;" onchange="changeLang(this.value)">
           <option value="en">English</option>
           <option value="hi">हिन्दी (Hindi)</option>
@@ -381,6 +382,66 @@
           <div id="adminActivityList" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
       </section>
+
+      <!-- 8. OUR IMPACT & SUPPORT (MONEY, VEHICLES, CONTAINERS) -->
+      <section id="view-support" class="hidden">
+        <div class="banner banner-donor">
+          <div>
+            <h2 data-i18n="supTitle">Our Good Doings &amp; Community Support</h2>
+            <p style="font-size:13px; opacity:0.9;" data-i18n="supSub">See how surplus food is feeding lives—support us with funds, transport vehicles, or food containers</p>
+          </div>
+          <button class="btn btn-pill" style="background:rgba(255,255,255,0.2); color:#fff;" data-i18n="btnBack" onclick="goRoleSelection()">Back</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-val" id="supMeals">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="admMeals">Total Meals Rescued</div></div>
+          <div class="card"><div class="kpi-val" id="supDeliv" style="color:var(--indigo);">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="thCompleted">Completed Deliveries</div></div>
+          <div class="card"><div class="kpi-val" id="supFunds" style="color:var(--orange);">₹0</div><div style="color:var(--muted); font-size:13px;" data-i18n="supFundsLbl">Community Funds Raised</div></div>
+          <div class="card"><div class="kpi-val" id="supAssets">0</div><div style="color:var(--muted); font-size:13px;" data-i18n="supAssetsLbl">Vehicles &amp; Containers Pledged</div></div>
+        </div>
+
+        <div class="bento-2">
+          <div class="card">
+            <h3 style="margin-bottom:12px;" data-i18n="supFormTitle">Contribute for the Betterment of People</h3>
+            <div class="tabs">
+              <button class="tab-btn active" data-i18n="supMoney" onclick="setSupportType('Money', this)">₹ Monetary Support</button>
+              <button class="tab-btn" data-i18n="supVehicle" onclick="setSupportType('Vehicle', this)">Vehicle / Transport</button>
+              <button class="tab-btn" data-i18n="supContainer" onclick="setSupportType('Containers', this)">Food Containers</button>
+            </div>
+
+            <label data-i18n="lblName">Full Name / Organization</label>
+            <input id="supName" class="input" placeholder="e.g., Rahul Sharma" />
+            <label data-i18n="lblPhone">Phone Number</label>
+            <input id="supPhone" class="input" placeholder="+919876543210" />
+
+            <div id="supMoneyBox">
+              <label data-i18n="supAmtLbl">Amount (INR ₹)</label>
+              <input id="supAmount" class="input" type="number" value="500" />
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" class="chip" onclick="document.getElementById('supAmount').value=100">₹100</button>
+                <button type="button" class="chip" onclick="document.getElementById('supAmount').value=500">₹500</button>
+                <button type="button" class="chip" onclick="document.getElementById('supAmount').value=1000">₹1,000</button>
+                <button type="button" class="chip" onclick="document.getElementById('supAmount').value=2500">₹2,500</button>
+              </div>
+            </div>
+
+            <label data-i18n="supDetailsLbl">Details / Message</label>
+            <input id="supDetails" class="input" placeholder="e.g., Supporting weekend meal drives / Offering Two-Wheeler / 20 steel containers" />
+            <button class="btn btn-primary btn-pill" style="width:100%; padding:12px;" data-i18n="supSubmitBtn" onclick="submitSupport()">Submit Contribution</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+              <h3 style="margin-bottom:10px;" data-i18n="supHistoryTitle">Food Usage &amp; Work History</h3>
+              <div id="supWorkHistory" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:10px;" data-i18n="supListTitle">Recent Community Supporters</h3>
+              <div id="supportersList" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -426,6 +487,11 @@
         { id: 3, name: 'Shanti Old Age Home', email: 'receiver1@sharebite.org', role: 'Receiver', status: 'APPROVED', completed_deliveries: 0 },
         { id: 4, name: 'Balaji Anath Ashram', email: 'receiver2@sharebite.org', role: 'Receiver', status: 'PENDING', completed_deliveries: 0 },
         { id: 5, name: 'Ravi Volunteer', email: 'delivery1@sharebite.org', role: 'Delivery Volunteer', status: 'APPROVED', completed_deliveries: 2 }
+      ],
+      contributions: [
+        { contributor_name: 'Kiran Trust', support_type: 'Money', details: 'For fuel & meal packaging', amount_inr: 1500 },
+        { contributor_name: 'Suresh Logistics', support_type: 'Vehicle', details: 'Van available 6 PM - 10 PM', amount_inr: 0 },
+        { contributor_name: 'Annapurna Kitchens', support_type: 'Containers', details: '25 insulated steel containers', amount_inr: 0 }
       ]
     };
 
@@ -466,7 +532,15 @@
         recPhonePh: 'Your Phone (+91... required for SMS)',
         errNeedDonorPhone: 'Please enter your phone number (e.g. +919876543210) to receive delivery SMS!',
         errNeedRecPhone: 'Please enter your phone number (e.g. +919876543210) before claiming food!',
-        detectGps: '📍 Detect My Location', toastGpsOk: 'Location updated!'
+        detectGps: '📍 Detect My Location', toastGpsOk: 'Location updated!',
+        navSupport: '💚 Impact & Support', supTitle: 'Our Good Doings & Community Support',
+        supSub: 'See how surplus food is feeding lives—support us with funds, transport vehicles, or food containers',
+        supFundsLbl: 'Community Funds Raised', supAssetsLbl: 'Vehicles & Containers Pledged',
+        supFormTitle: 'Contribute for the Betterment of People', supMoney: '₹ Monetary Support',
+        supVehicle: 'Vehicle / Transport', supContainer: 'Food Containers', supAmtLbl: 'Amount (INR ₹)',
+        supDetailsLbl: 'Details / Message', supSubmitBtn: 'Submit Contribution',
+        supHistoryTitle: 'Food Usage & Work History', supListTitle: 'Recent Community Supporters',
+        toastSupportOk: 'Thank you for your generous contribution!'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -504,7 +578,15 @@
         recPhonePh: 'आपका फ़ोन (+91... SMS के लिए अनिवार्य)',
         errNeedDonorPhone: 'डिलीवरी SMS पाने के लिए कृपया अपना फ़ोन नंबर (+91...) दर्ज करें!',
         errNeedRecPhone: 'भोजन क्लेम करने से पहले कृपया अपना फ़ोन नंबर (+91...) दर्ज करें!',
-        detectGps: '📍 मेरा स्थान पता करें', toastGpsOk: 'स्थान अपडेट हो गया!'
+        detectGps: '📍 मेरा स्थान पता करें', toastGpsOk: 'स्थान अपडेट हो गया!',
+        navSupport: '💚 प्रभाव और सहयोग', supTitle: 'हमारे नेक कार्य और सामुदायिक सहयोग',
+        supSub: 'देखें कि अतिरिक्त भोजन कैसे जीवन बचा रहा है—धन, वाहन या कंटेनर देकर सहयोग करें',
+        supFundsLbl: 'कुल सहयोग राशि', supAssetsLbl: 'वाहन और कंटेनर योगदान',
+        supFormTitle: 'लोगों की भलाई के लिए योगदान दें', supMoney: '₹ आर्थिक सहयोग',
+        supVehicle: 'वाहन / परिवहन', supContainer: 'भोजन कंटेनर', supAmtLbl: 'राशि (INR ₹)',
+        supDetailsLbl: 'विवरण / संदेश', supSubmitBtn: 'योगदान जमा करें',
+        supHistoryTitle: 'भोजन उपयोग और कार्य इतिहास', supListTitle: 'हालिया सहयोगी',
+        toastSupportOk: 'आपके उदार योगदान के लिए धन्यवाद!'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -761,7 +843,62 @@
     }
 
     function hideAllViews() {
-      ['lang','roles','login','donor','receiver','delivery','admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      ['lang','roles','login','donor','receiver','delivery','admin','support'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+    }
+
+    let currentSupportType = 'Money';
+    function openSupportPage() {
+      hideAllViews();
+      document.getElementById('view-support').classList.remove('hidden');
+      syncFromNeon().then(renderSupportPage);
+    }
+    function setSupportType(type, btn) {
+      currentSupportType = type;
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('supMoneyBox').classList.toggle('hidden', type !== 'Money');
+    }
+    async function submitSupport() {
+      const name = document.getElementById('supName').value.trim();
+      const phone = document.getElementById('supPhone').value.trim();
+      const details = document.getElementById('supDetails').value.trim();
+      const amount = currentSupportType === 'Money' ? Number(document.getElementById('supAmount').value || 0) : 0;
+      if (!name || !details) return toast('Please enter your name and details');
+      const item = { contributor_name: name, support_type: currentSupportType, details, amount_inr: amount, phone };
+      try {
+        const res = await fetch('/api/support', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contributorName: name, supportType: currentSupportType, details, amountInr: amount, phone })
+        });
+        if (res.ok) await syncFromNeon();
+        else state.contributions.unshift(item);
+      } catch (_) { state.contributions.unshift(item); }
+      document.getElementById('supName').value = '';
+      document.getElementById('supDetails').value = '';
+      renderSupportPage();
+      toast(tr('toastSupportOk'));
+    }
+    function renderSupportPage() {
+      const rescued = state.donations.filter(d => d.status !== 'Posted').reduce((s, d) => s + Number(d.qty), 0);
+      const deliv = state.donations.filter(d => d.status === 'Delivered').length;
+      const funds = state.contributions.filter(c => c.support_type === 'Money').reduce((s, c) => s + Number(c.amount_inr || 0), 0);
+      const assets = state.contributions.filter(c => c.support_type !== 'Money').length;
+      document.getElementById('supMeals').textContent = rescued;
+      document.getElementById('supDeliv').textContent = deliv;
+      document.getElementById('supFunds').textContent = '₹' + funds;
+      document.getElementById('supAssets').textContent = assets;
+
+      document.getElementById('supWorkHistory').innerHTML = state.donations.filter(d => d.status !== 'Posted').map(d => `
+        <div class="card" style="padding:10px; box-shadow:none;">
+          <strong>${trDyn(d.name)}</strong> (${d.qty} ${tr('mealsWord')}) — <span class="pill">${trStatus(d.status)}</span>
+          <div style="font-size:12px; color:var(--muted);">${tr('thDonor')}: ${trDyn(d.donorName || '-')} → ${trDyn(d.receiver)}</div>
+        </div>`).join('');
+
+      document.getElementById('supportersList').innerHTML = state.contributions.map(c => `
+        <div class="card" style="padding:10px; box-shadow:none;">
+          <strong>${c.contributor_name}</strong> <span class="pill orange">${c.support_type}${c.amount_inr ? ' • ₹' + c.amount_inr : ''}</span>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${c.details}</div>
+        </div>`).join('');
     }
 
     function goRoleSelection() {
@@ -871,7 +1008,8 @@
     // Centralized Real-Time Sync (Neon PostgreSQL) every 4 seconds
     async function syncFromNeon() {
       try {
-        const [dRes, uRes] = await Promise.all([fetch('/api/donations'), fetch('/api/users')]);
+        const [dRes, uRes, sRes] = await Promise.all([fetch('/api/donations'), fetch('/api/users'), fetch('/api/support')]);
+        if (sRes.ok) state.contributions = await sRes.json();
         if (dRes.ok) {
           const rows = await dRes.json();
           state.donations = rows.map(r => ({

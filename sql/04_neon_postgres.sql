@@ -36,6 +36,16 @@ CREATE TABLE web_donations (
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS web_contributions (
+    id SERIAL PRIMARY KEY,
+    contributor_name TEXT NOT NULL,
+    support_type TEXT NOT NULL,
+    details TEXT NOT NULL,
+    amount_inr INT NOT NULL DEFAULT 0,
+    phone TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
 -- Demo password for all seeded accounts: ShareBite@123
 -- SHA-256('ShareBite@123') = 8c8b6f2b8a3f9e7c5d4e2a1b0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e (computed in /api/auth.js)
 INSERT INTO web_users (name, email, password_hash, role, status, completed_deliveries) VALUES
