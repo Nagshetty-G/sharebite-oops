@@ -65,10 +65,14 @@ export default async function handler(req, res) {
 function smartConversationalFallback(msg, lang) {
   const q = msg.toLowerCase().trim();
   const isGreeting = /^(hi|hey|hello|hii|yo|namaste|namaskara|vanakkam|hai)\b/.test(q) || q.includes('hi bro') || q.includes('how are you');
+  const isSleep = q.includes('sleep') || q.includes('tired') || q.includes('good night') || q.includes('bye') || q.includes('सोना') || q.includes('ನಿದ್ದೆ') || q.includes('నిద్ర') || q.includes('தூங்க') || q.includes('झोप');
+  const isThanks = q.includes('thank') || q.includes('thx') || q.includes('धन्यवाद') || q.includes('ಧನ್ಯವಾದ');
 
   const replies = {
     en: {
       greet: "Hey! 👋 I'm ShareBite AI. Doing great—ready to help you rescue food or answer any questions! What would you like to do today?",
+      sleep: "Yes sir! You can close ShareBite and have a good sleep 😴🌙 See you tomorrow!",
+      thanks: "You're very welcome! 💚 Every meal shared makes a difference.",
       who: "I'm ShareBite AI, your assistant for connecting surplus food from donors with old age homes, orphanages, and delivery volunteers.",
       donate: "To donate food: sign in as a Donor, enter the dish name, servings, and pickup address, tick the safety check, and tap Post Surplus Food!",
       claim: "To claim food: sign in as a Receiver, browse nearby drops sorted by distance, and click Claim Food.",
@@ -124,6 +128,8 @@ function smartConversationalFallback(msg, lang) {
   };
 
   const t = replies[lang] || replies.en;
+  if (isSleep) return t.sleep || replies.en.sleep;
+  if (isThanks) return t.thanks || replies.en.thanks;
   if (isGreeting) return t.greet;
   if (q.includes('who are you') || q.includes('your name')) return t.who;
   if (q.includes('donate') || q.includes('post') || q.includes('दान')) return t.donate;
