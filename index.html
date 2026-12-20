@@ -243,6 +243,8 @@
             <input id="dPhone" class="input" placeholder="+919876543210" />
             <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
               <button type="button" class="chip" data-i18n="detectGps" onclick="detectUserGps('donor')">📍 Detect My GPS</button>
+              <input id="dLat" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="12.9756" placeholder="Lat" oninput="onManualGpsChange('donor')" />
+              <input id="dLng" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="77.6066" placeholder="Lng" oninput="onManualGpsChange('donor')" />
               <span id="dGpsLabel" style="font-size:12px; color:var(--muted);">GPS: 12.9756, 77.6066</span>
             </div>
             <label style="display:flex; gap:8px; align-items:center; margin:10px 0 10px; font-size:13px;">
@@ -307,6 +309,8 @@
           </select>
           <input id="rPhone" class="input" style="max-width:220px; margin:0;" placeholder="Receiver Phone (+91... for SMS)" />
           <button type="button" class="chip" data-i18n="detectGps" onclick="detectUserGps('receiver')">📍 Detect My GPS</button>
+          <input id="rLat" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="12.9784" placeholder="Lat" oninput="onManualGpsChange('receiver')" />
+          <input id="rLng" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="77.6408" placeholder="Lng" oninput="onManualGpsChange('receiver')" />
           <span id="rGpsLabel" style="font-size:12px; color:var(--muted);">GPS: 12.9784, 77.6408</span>
         </div>
         <div id="receiverFeed" class="feed-grid"></div>
@@ -1144,6 +1148,25 @@
       return `${s}s ${tr('agoLbl')}`;
     }
 
+    function onManualGpsChange(who) {
+      if (who === 'donor') {
+        const lat = parseFloat(document.getElementById('dLat')?.value);
+        const lng = parseFloat(document.getElementById('dLng')?.value);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
+        donorGps = [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
+        donorGpsManual = true;
+        document.getElementById('dGpsLabel').textContent = `GPS: ${donorGps[0]}, ${donorGps[1]}`;
+        updateDonorPreview();
+      } else {
+        const lat = parseFloat(document.getElementById('rLat')?.value);
+        const lng = parseFloat(document.getElementById('rLng')?.value);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
+        receiverGps = [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
+        document.getElementById('rGpsLabel').textContent = `GPS: ${receiverGps[0]}, ${receiverGps[1]}`;
+        renderReceiver(true);
+      }
+    }
+
     function detectUserGps(who) {
       if (!navigator.geolocation) return toast('GPS not supported on this browser');
       navigator.geolocation.getCurrentPosition(pos => {
@@ -1152,9 +1175,14 @@
         if (who === 'donor') {
           donorGps = [lat, lng];
           donorGpsManual = true;
+          if (document.getElementById('dLat')) document.getElementById('dLat').value = lat;
+          if (document.getElementById('dLng')) document.getElementById('dLng').value = lng;
           document.getElementById('dGpsLabel').textContent = `GPS: ${lat}, ${lng}`;
+          updateDonorPreview();
         } else {
           receiverGps = [lat, lng];
+          if (document.getElementById('rLat')) document.getElementById('rLat').value = lat;
+          if (document.getElementById('rLng')) document.getElementById('rLng').value = lng;
           document.getElementById('rGpsLabel').textContent = `GPS: ${lat}, ${lng}`;
           renderReceiver(true);
         }

@@ -28,10 +28,12 @@
 
                     <!-- Filters Toolbar -->
                     <HBox spacing="10" alignment="CENTER_LEFT" styleClass="bento-card" style="-fx-padding: 12 16;">
-                        <TextField fx:id="searchField" promptText="Search food name..." prefWidth="190"/>
-                        <ComboBox fx:id="foodTypeFilter" prefWidth="135"/>
-                        <TextField fx:id="maxDistanceField" promptText="Max km (e.g. 15)" prefWidth="125"/>
-                        <TextField fx:id="minServingsField" promptText="Min servings" prefWidth="115"/>
+                        <TextField fx:id="searchField" promptText="Search food name..." prefWidth="165"/>
+                        <ComboBox fx:id="foodTypeFilter" prefWidth="125"/>
+                        <TextField fx:id="maxDistanceField" promptText="Max km (e.g. 15)" prefWidth="115"/>
+                        <TextField fx:id="minServingsField" promptText="Min servings" prefWidth="105"/>
+                        <TextField fx:id="recLatField" promptText="Lat" prefWidth="90"/>
+                        <TextField fx:id="recLngField" promptText="Lng" prefWidth="90"/>
                         <Button text="Apply Filters" onAction="#handleFilter" styleClass="btn-primary" minWidth="-Infinity"/>
                         <Button text="%btn.open_map" onAction="#handleOpenMap" styleClass="btn-outline" minWidth="-Infinity"/>
                     </HBox>

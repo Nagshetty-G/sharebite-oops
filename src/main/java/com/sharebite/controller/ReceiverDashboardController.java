@@ -48,6 +48,8 @@ public class ReceiverDashboardController {
     @FXML private ComboBox<String> foodTypeFilter;
     @FXML private TextField maxDistanceField;
     @FXML private TextField minServingsField;
+    @FXML private TextField recLatField;
+    @FXML private TextField recLngField;
     @FXML private FlowPane availableCardsContainer;
 
     @FXML private HBox receiverTrackerCard;
@@ -87,6 +89,14 @@ public class ReceiverDashboardController {
             if (user instanceof Receiver r) {
                 receiverOrigin = r.getLocation();
             }
+        }
+        if (recLatField != null && receiverOrigin != null) {
+            recLatField.setText(String.format("%.4f", receiverOrigin.getLatitude()));
+            recLatField.setOnAction(e -> handleFilter());
+        }
+        if (recLngField != null && receiverOrigin != null) {
+            recLngField.setText(String.format("%.4f", receiverOrigin.getLongitude()));
+            recLngField.setOnAction(e -> handleFilter());
         }
         foodTypeFilter.getItems().setAll("ALL", "VEG", "NON_VEG", "VEGAN");
         foodTypeFilter.setValue("ALL");
@@ -162,6 +172,13 @@ public class ReceiverDashboardController {
 
     @FXML
     public void handleFilter() {
+        if (recLatField != null && recLngField != null) {
+            double lat = parseDoubleOr(recLatField.getText(), receiverOrigin.getLatitude());
+            double lng = parseDoubleOr(recLngField.getText(), receiverOrigin.getLongitude());
+            if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                receiverOrigin = new GeoLocation(lat, lng);
+            }
+        }
         User current = SessionManager.getInstance().getCurrentUser();
         Receiver rec = (current instanceof Receiver r) ? r : null;
         List<FoodDonation> base = (rec != null)
