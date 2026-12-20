@@ -6,6 +6,7 @@ async function ensureSchema(sql) {
   await sql`ALTER TABLE web_users ADD COLUMN IF NOT EXISTS last_meal_received_at TIMESTAMP NULL`;
   await sql`ALTER TABLE web_donations ADD COLUMN IF NOT EXISTS remaining_servings INT NULL`;
   await sql`ALTER TABLE web_donations ADD COLUMN IF NOT EXISTS prepared_at TIMESTAMP DEFAULT NOW()`;
+  await sql`ALTER TABLE web_donations ADD COLUMN IF NOT EXISTS cancel_reason TEXT DEFAULT ''`;
   await sql`CREATE TABLE IF NOT EXISTS web_donation_claims (
     id SERIAL PRIMARY KEY,
     donation_id INT NOT NULL REFERENCES web_donations(id) ON DELETE CASCADE,
@@ -44,7 +45,7 @@ export default async function handler(req, res) {
       return res.status(201).json(created);
     }
     if (req.method === 'PATCH') {
-      const { id, action, claimQty, status, receiver, receiverPhone, receiverLat, receiverLng, volunteerName, volunteerLat, volunteerLng, volunteerId } = req.body;
+      const { id, action, claimQty, status, cancelReason, receiver, receiverPhone, receiverLat, receiverLng, volunteerName, volunteerLat, volunteerLng, volunteerId } = req.body;
       if (action === 'claimBatch' || claimQty != null) {
         const rows = await sql`
           SELECT *, COALESCE(remaining_servings, CASE WHEN status = 'Posted' THEN qty ELSE 0 END) AS rem
@@ -86,6 +87,7 @@ export default async function handler(req, res) {
       const [updated] = await sql`
         UPDATE web_donations
         SET status = COALESCE(${status}, status),
+            cancel_reason = COALESCE(${cancelReason || null}, cancel_reason),
             receiver = COALESCE(${receiver}, receiver),
             receiver_phone = COALESCE(${receiverPhone}, receiver_phone),
             receiver_lat = COALESCE(${receiverLat != null ? Number(receiverLat) : null}, receiver_lat),

@@ -18,7 +18,11 @@ public class NotificationService {
     }
 
     public void sendNotification(int userId, String title, String message) {
-        if (SessionManager.getInstance().isDemoMode()) return;
-        notificationDao.save(new Notification(userId, title, message));
+        Notification n = new Notification(userId, title, message);
+        if (SessionManager.getInstance().isDemoMode()) {
+            DemoDataStore.addNotification(n);
+            return;
+        }
+        notificationDao.save(n);
     }
 }

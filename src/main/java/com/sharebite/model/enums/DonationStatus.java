@@ -41,9 +41,9 @@ public enum DonationStatus {
         }
         return switch (this) {
             case POSTED -> next == CLAIMED || next == CANCELLED || next == EXPIRED;
-            case CLAIMED -> next == ASSIGNED || next == CANCELLED;
-            case ASSIGNED -> next == PICKED_UP || next == CANCELLED;
-            case PICKED_UP -> next == DELIVERED;
+            case CLAIMED -> next == ASSIGNED || next == CANCELLED || next == EXPIRED;
+            case ASSIGNED -> next == PICKED_UP || next == CANCELLED || next == EXPIRED;
+            case PICKED_UP -> next == DELIVERED || next == CANCELLED || next == EXPIRED;
             case DELIVERED, EXPIRED, CANCELLED -> false;
         };
     }

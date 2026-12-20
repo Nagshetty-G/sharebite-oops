@@ -315,9 +315,11 @@ public class ReceiverDashboardController {
         };
         long safeH = spoilage.safeRemainingMinutes() / 60;
         long safeM = spoilage.safeRemainingMinutes() % 60;
-        return String.format("%d%% %s • Safe ~%dh %02dm @ %.1f°C • %s (%dm)",
+        long rideMin = spoilage.estimatedTransitMinutes();
+        String rideStr = rideMin >= 60 ? String.format("~%dh %dm ride", rideMin / 60, rideMin % 60) : String.format("~%d min ride", rideMin);
+        return String.format("%d%% %s • Safe ~%dh %02dm @ %.1f°C • %s (%s)",
                 spoilage.freshnessScore(), I18nManager.get("spoilage.fresh"),
-                safeH, safeM, spoilage.ambientTempC(), riskLabel, spoilage.estimatedTransitMinutes());
+                safeH, safeM, spoilage.ambientTempC(), riskLabel, rideStr);
     }
 
     private String formatElapsedAge(LocalDateTime ts) {

@@ -4,6 +4,7 @@ import com.sharebite.dao.TaskDao;
 import com.sharebite.dao.UserDao;
 import com.sharebite.model.DeliveryPerson;
 import com.sharebite.model.DeliveryTask;
+import com.sharebite.model.FoodDonation;
 import com.sharebite.model.GeoLocation;
 import com.sharebite.model.User;
 import com.sharebite.util.ActivityLogger;
@@ -18,6 +19,8 @@ import java.util.List;
 public class DeliveryService {
     private final TaskDao taskDao = new TaskDao();
     private final UserDao userDao = new UserDao();
+    private final DonationService donationService = new DonationService();
+    private final SpoilageRiskEngine spoilageEngine = new SpoilageRiskEngine();
 
     public boolean toggleAvailability(int deliveryPersonId, boolean available) {
         if (SessionManager.getInstance().isDemoMode()) return true;
@@ -99,12 +102,23 @@ public class DeliveryService {
 
     public boolean markDelivered(int taskId, int deliveryPersonId) {
         if (SessionManager.getInstance().isDemoMode()) {
-            DemoDataStore.getTasks().stream().filter(t -> t.getId() == taskId).findFirst().ifPresent(t -> {
-                t.setStatus("DELIVERED");
-                syncDemoDonationStatus(t.getDonationId(), com.sharebite.model.enums.DonationStatus.DELIVERED);
-            });
+            DeliveryTask task = DemoDataStore.getTasks().stream()
+                    .filter(t -> t.getId() == taskId).findFirst().orElse(null);
+            if (task == null) return false;
+            FoodDonation don = DemoDataStore.getDonations().stream()
+                    .filter(d -> d.getId() == task.getDonationId()).findFirst().orElse(null);
+            if (don != null) {
+                SpoilageRiskEngine.SpoilageAssessment sp = spoilageEngine.assess(don, task.getDropLocation());
+                if (spoilageEngine.isCriticalInTransit(sp)) {
+                    donationService.cancelForInTransitSpoilage(don, sp.safeRemainingMinutes());
+                    return false;
+                }
+            }
+            task.setStatus("DELIVERED");
+            syncDemoDonationStatus(task.getDonationId(), com.sharebite.model.enums.DonationStatus.DELIVERED);
             return true;
         }
+        donationService.enforceInTransitSafetyAndAutoCancel();
         boolean ok = taskDao.advanceTaskStatus(taskId, "DELIVERED");
         if (ok) ActivityLogger.log("Delivery#" + deliveryPersonId, "Marked task #" + taskId + " DELIVERED");
         return ok;

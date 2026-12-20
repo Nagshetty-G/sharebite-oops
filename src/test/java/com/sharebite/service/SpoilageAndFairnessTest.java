@@ -142,4 +142,32 @@ class SpoilageAndFairnessTest {
         assertTrue(dryBiscuits.safeMinutes() > hotPaneer.safeMinutes(),
                 "Dry snacks must last longer than paneer gravy at the same temperature");
     }
+
+    @Test
+    void autoCancelTriggersWhenUnder25MinSafeLifeRemainsInTransit() {
+        SessionManager.getInstance().setDemoMode(true);
+        DonationService service = new DonationService();
+
+        FoodDonation delayed = new FoodDonation();
+        delayed.setDonorId(2);
+        delayed.setClaimedByReceiverId(4);
+        delayed.setFoodName("Maggi Noodles");
+        delayed.setFoodType(FoodType.VEG);
+        delayed.setQuantityServings(50);
+        delayed.setPreparedTime(LocalDateTime.now().minusHours(5));
+        delayed.setBestBeforeTime(LocalDateTime.now().plusMinutes(18)); // under 25 min safe buffer
+        delayed.setLocation(new GeoLocation(12.9756, 77.6066));
+        delayed.setSafetyChecked(true);
+        delayed.setStatus(DonationStatus.CLAIMED);
+        DemoDataStore.addDonation(delayed);
+
+        int cancelled = service.enforceInTransitSafetyAndAutoCancel();
+        assertTrue(cancelled >= 1);
+        assertEquals(DonationStatus.CANCELLED, delayed.getStatus());
+
+        var receiverNotes = DemoDataStore.getNotifications(4);
+        assertTrue(receiverNotes.stream().anyMatch(n ->
+                n.getMessage().contains("Maggi Noodles") && n.getMessage().contains("automatically cancelled")),
+                "Receiver must receive notification explaining why claimed food was cancelled");
+    }
 }

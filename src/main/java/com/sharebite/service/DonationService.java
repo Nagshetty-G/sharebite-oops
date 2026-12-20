@@ -202,4 +202,61 @@ public class DonationService {
         }
         return ok;
     }
+
+    /**
+     * In-Transit Spoilage Guard:
+     * Automatically cancels undelivered claimed/assigned/picked-up food if <= 25 min of safe shelf life remains,
+     * and notifies the Receiver with the exact reason.
+     */
+    public int enforceInTransitSafetyAndAutoCancel() {
+        List<FoodDonation> list = SessionManager.getInstance().isDemoMode()
+                ? new java.util.ArrayList<>(DemoDataStore.getDonations())
+                : donationDao.findAll();
+        int cancelledCount = 0;
+        for (FoodDonation d : list) {
+            DonationStatus st = d.getStatus();
+            if (st != DonationStatus.CLAIMED && st != DonationStatus.ASSIGNED && st != DonationStatus.PICKED_UP) {
+                continue;
+            }
+            SpoilageRiskEngine.SpoilageAssessment sp = spoilageEngine.assess(d, null);
+            if (spoilageEngine.isCriticalInTransit(sp)) {
+                if (cancelForInTransitSpoilage(d, sp.safeRemainingMinutes())) {
+                    cancelledCount++;
+                }
+            }
+        }
+        return cancelledCount;
+    }
+
+    public boolean cancelForInTransitSpoilage(FoodDonation d, long safeMinsLeft) {
+        if (d == null || !d.getStatus().canTransitionTo(DonationStatus.CANCELLED)) {
+            return false;
+        }
+        String reason = "Claimed food '" + d.getFoodName() + "' was automatically cancelled because only "
+                + safeMinsLeft + " min of safe shelf-life remained during transit (safety limit: "
+                + SpoilageRiskEngine.AUTO_CANCEL_BUFFER_MINUTES + " min).";
+
+        if (SessionManager.getInstance().isDemoMode()) {
+            d.setStatus(DonationStatus.CANCELLED);
+            DemoDataStore.getTasks().stream()
+                    .filter(t -> t.getDonationId() == d.getId()
+                            && ("OPEN".equals(t.getStatus()) || "ASSIGNED".equals(t.getStatus()) || "PICKED_UP".equals(t.getStatus())))
+                    .forEach(t -> t.setStatus("CANCELLED"));
+            if (d.getClaimedByReceiverId() != null) {
+                DemoDataStore.addNotification(new Notification(d.getClaimedByReceiverId(), "Food Cancelled (Safety Alert)", reason));
+            }
+            DemoDataStore.addNotification(new Notification(1, "In-Transit Auto-Cancel", reason));
+            ActivityLogger.log("SpoilageGuard", reason);
+            return true;
+        }
+        boolean ok = donationDao.updateStatus(d.getId(), DonationStatus.CANCELLED);
+        if (ok) {
+            if (d.getClaimedByReceiverId() != null) {
+                notificationDao.save(new Notification(d.getClaimedByReceiverId(), "Food Cancelled (Safety Alert)", reason));
+            }
+            notificationDao.save(new Notification(1, "In-Transit Auto-Cancel", reason));
+            ActivityLogger.log("SpoilageGuard", reason);
+        }
+        return ok;
+    }
 }

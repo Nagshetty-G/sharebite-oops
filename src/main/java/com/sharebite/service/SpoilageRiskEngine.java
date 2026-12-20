@@ -15,7 +15,18 @@ import java.time.LocalDateTime;
  * using dish perishability, elapsed time, outdoor ambient temperature, and estimated transit time.
  */
 public class SpoilageRiskEngine {
+    public static final long AUTO_CANCEL_BUFFER_MINUTES = 25L;
+    public static final long DELAY_WARNING_MINUTES = 30L;
+
     public enum RiskLevel { SAFE, CAUTION, UNSAFE }
+
+    public boolean isCriticalInTransit(SpoilageAssessment a) {
+        return a != null && a.safeRemainingMinutes() <= AUTO_CANCEL_BUFFER_MINUTES;
+    }
+
+    public boolean isDelayWarning(SpoilageAssessment a) {
+        return a != null && a.safeRemainingMinutes() <= DELAY_WARNING_MINUTES && a.safeRemainingMinutes() > AUTO_CANCEL_BUFFER_MINUTES;
+    }
 
     public record ShelfLifePrediction(
             long safeMinutes,

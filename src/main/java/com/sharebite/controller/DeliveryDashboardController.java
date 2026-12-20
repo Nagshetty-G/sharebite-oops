@@ -5,7 +5,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.sharebite.model.*;
 import com.sharebite.service.DeliveryService;
+import com.sharebite.service.DonationService;
 import com.sharebite.service.NotificationService;
+import com.sharebite.service.SpoilageRiskEngine;
 import com.sharebite.ui.NotificationCellHelper;
 import com.sharebite.ui.SceneNavigator;
 import com.sharebite.ui.ToastHelper;
@@ -74,9 +76,12 @@ public class DeliveryDashboardController {
     @FXML private ListView<Notification> notificationsList;
 
     private final DeliveryService deliveryService = new DeliveryService();
+    private final DonationService donationService = new DonationService();
+    private final SpoilageRiskEngine spoilageEngine = new SpoilageRiskEngine();
     private final NotificationService notificationService = new NotificationService();
     private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
     private final Gson gson = new Gson();
+    private javafx.animation.Timeline activeSafetyTicker;
 
     private GeoLocation riderLocation = new GeoLocation();
     private DeliveryTask activeTask;
@@ -101,6 +106,52 @@ public class DeliveryDashboardController {
         NotificationCellHelper.applyFloatingCards(notificationsList);
         initLiveMap();
         loadTasks();
+        startActiveSafetyTicker();
+    }
+
+    private void startActiveSafetyTicker() {
+        if (activeSafetyTicker != null) activeSafetyTicker.stop();
+        activeSafetyTicker = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), e -> refreshActiveSafetyStatus()));
+        activeSafetyTicker.setCycleCount(javafx.animation.Timeline.INDEFINITE);
+        activeSafetyTicker.play();
+        if (activeOrderCard != null) {
+            activeOrderCard.sceneProperty().addListener((obs, o, n) -> {
+                if (n == null && activeSafetyTicker != null) activeSafetyTicker.stop();
+            });
+        }
+    }
+
+    private void refreshActiveSafetyStatus() {
+        if (activeTask == null) return;
+        FoodDonation don = com.sharebite.util.DemoDataStore.getDonations().stream()
+                .filter(d -> d.getId() == activeTask.getDonationId()).findFirst().orElse(null);
+        if (don == null) return;
+        SpoilageRiskEngine.SpoilageAssessment sp = spoilageEngine.assess(don, activeTask.getDropLocation());
+        long minsLeft = sp.safeRemainingMinutes();
+        GeoLocation target = (activeUiStage == 3 && activeTask.getDropLocation() != null)
+                ? activeTask.getDropLocation() : activeTask.getPickupLocation();
+        double distKm = DistanceUtil.calculateKm(riderLocation, target);
+        int etaMins = Math.max(2, (int) Math.round(distKm * 4.2));
+
+        if (spoilageEngine.isCriticalInTransit(sp)) {
+            activeEtaLabel.setText(String.format("AUTO-CANCELLED (Only %dm safe left!) • %.1f°C", minsLeft, sp.ambientTempC()));
+            activeEtaLabel.setStyle("-fx-text-fill: #DC2626; -fx-font-weight: 900;");
+            activeStageActionBtn.setDisable(true);
+            donationService.cancelForInTransitSpoilage(don, minsLeft);
+            ToastHelper.showError(SceneNavigator.getPrimaryStage(),
+                    "Delivery auto-cancelled: <= 25 min safe shelf-life left. Receiver notified!");
+            loadTasks();
+        } else if (spoilageEngine.isDelayWarning(sp)) {
+            activeEtaLabel.setText(String.format("%.2f km • ~%d min • DELAY WARNING: %dm safe left!", distKm, etaMins, minsLeft));
+            activeEtaLabel.setStyle("-fx-text-fill: #D97706; -fx-font-weight: 900;");
+            activeStageActionBtn.setDisable(false);
+        } else {
+            activeEtaLabel.setText(String.format("%.2f km • ~%d min • Safe: %dh %02dm left @ %.1f°C",
+                    distKm, etaMins, minsLeft / 60, minsLeft % 60, sp.ambientTempC()));
+            activeEtaLabel.setStyle("");
+            activeStageActionBtn.setDisable(false);
+        }
     }
 
     private void initLiveMap() {
@@ -279,7 +330,13 @@ public class DeliveryDashboardController {
             ToastHelper.showInfo(SceneNavigator.getPrimaryStage(), "Picked Up! Head to Drop location.");
             loadTasks();
         } else {
-            deliveryService.markDelivered(activeTask.getId(), current.getId());
+            boolean delivered = deliveryService.markDelivered(activeTask.getId(), current.getId());
+            if (!delivered) {
+                ToastHelper.showError(SceneNavigator.getPrimaryStage(),
+                        "Blocked & Auto-Cancelled: <= 25 min safe shelf-life left. Receiver notified!");
+                loadTasks();
+                return;
+            }
             activeUiStage = 1;
             ToastHelper.showSuccess(SceneNavigator.getPrimaryStage(), "Food DELIVERED! Great job.");
             loadTasks();

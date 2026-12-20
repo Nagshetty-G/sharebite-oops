@@ -119,6 +119,10 @@ public final class DemoDataStore {
         return NOTIFICATIONS.stream().filter(n -> n.getUserId() == userId).toList();
     }
 
+    public static void addNotification(Notification n) {
+        if (n != null) NOTIFICATIONS.add(0, n);
+    }
+
     public static FoodDonation addDonation(FoodDonation d) {
         d.setId(nextDonationId++);
         DONATIONS.add(0, d);

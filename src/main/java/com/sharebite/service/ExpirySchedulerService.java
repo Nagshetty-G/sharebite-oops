@@ -15,6 +15,7 @@ public final class ExpirySchedulerService {
     private static ExpirySchedulerService instance;
     private ScheduledExecutorService scheduler;
     private final DonationDao donationDao = new DonationDao();
+    private final DonationService donationService = new DonationService();
 
     private ExpirySchedulerService() {}
 
@@ -34,7 +35,7 @@ public final class ExpirySchedulerService {
             t.setDaemon(true);
             return t;
         });
-        scheduler.scheduleAtFixedRate(this::runExpiryCheck, 10, 60, TimeUnit.SECONDS);
+        scheduler.scheduleAtFixedRate(this::runExpiryCheck, 10, 30, TimeUnit.SECONDS);
     }
 
     private void runExpiryCheck() {
@@ -42,6 +43,10 @@ public final class ExpirySchedulerService {
             int expiredCount = donationDao.markExpiredDonations();
             if (expiredCount > 0) {
                 ActivityLogger.log("ExpiryScheduler", "Auto-expired " + expiredCount + " stale donations.");
+            }
+            int cancelledInTransit = donationService.enforceInTransitSafetyAndAutoCancel();
+            if (cancelledInTransit > 0) {
+                ActivityLogger.log("ExpiryScheduler", "Auto-cancelled " + cancelledInTransit + " delayed in-transit donations (<= 25m safe life left).");
             }
         } catch (Exception e) {
             // Do not crash background thread if DB is temporarily unreachable
