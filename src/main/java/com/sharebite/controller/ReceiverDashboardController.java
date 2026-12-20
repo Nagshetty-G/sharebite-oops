@@ -3,12 +3,15 @@ package com.sharebite.controller;
 import com.sharebite.exception.DonationAlreadyClaimedException;
 import com.sharebite.exception.DonationExpiredException;
 import com.sharebite.exception.InvalidInputException;
+import com.sharebite.i18n.I18nManager;
 import com.sharebite.model.*;
 import com.sharebite.model.enums.DonationStatus;
 import com.sharebite.model.enums.FoodType;
 import com.sharebite.service.DonationService;
+import com.sharebite.service.FairnessMatchingService;
 import com.sharebite.service.FeedbackService;
 import com.sharebite.service.NotificationService;
+import com.sharebite.service.SpoilageRiskEngine;
 import com.sharebite.ui.NotificationCellHelper;
 import com.sharebite.ui.SceneNavigator;
 import com.sharebite.ui.ToastHelper;
@@ -121,7 +124,11 @@ public class ReceiverDashboardController {
 
     @FXML
     public void handleFilter() {
-        List<FoodDonation> base = donationService.getAvailableDonationsSorted(receiverOrigin);
+        User current = SessionManager.getInstance().getCurrentUser();
+        Receiver rec = (current instanceof Receiver r) ? r : null;
+        List<FoodDonation> base = (rec != null)
+                ? donationService.getAvailableDonationsFairnessRanked(rec)
+                : donationService.getAvailableDonationsSorted(receiverOrigin);
         String kw = searchField.getText() != null ? searchField.getText().trim().toLowerCase() : "";
         String typeStr = foodTypeFilter.getValue();
         double maxKm = parseDoubleOr(maxDistanceField.getText(), Double.MAX_VALUE);
@@ -131,13 +138,13 @@ public class ReceiverDashboardController {
                 .filter(d -> kw.isEmpty() || d.getFoodName().toLowerCase().contains(kw))
                 .filter(d -> "ALL".equals(typeStr) || d.getFoodType() == FoodType.valueOf(typeStr))
                 .filter(d -> DistanceUtil.calculateKm(receiverOrigin, d.getLocation()) <= maxKm)
-                .filter(d -> d.getQuantityServings() >= minServ)
+                .filter(d -> d.getRemainingServings() >= minServ)
                 .toList();
 
-        renderFoodDropCards(filtered);
+        renderFoodDropCards(filtered, rec);
     }
 
-    private void renderFoodDropCards(List<FoodDonation> items) {
+    private void renderFoodDropCards(List<FoodDonation> items, Receiver rec) {
         availableCardsContainer.getChildren().clear();
         if (items.isEmpty()) {
             Label empty = new Label("No surplus food drops match your filters right now.");
@@ -150,10 +157,10 @@ public class ReceiverDashboardController {
         for (FoodDonation d : items) {
             VBox card = new VBox(10);
             card.getStyleClass().add("bento-card");
-            card.setPrefWidth(320);
+            card.setPrefWidth(340);
             AnimationHelper.attachHoverScale(card);
 
-            // Top Row: Dietary Badge + Distance Pill
+            // Top Row: Dietary Badge + Distance Pill + Fairness Tier
             HBox top = new HBox(8);
             top.setAlignment(Pos.CENTER_LEFT);
             Label diet = new Label(d.getFoodType().toString());
@@ -170,17 +177,42 @@ public class ReceiverDashboardController {
             dist.setStyle("-fx-background-color: rgba(249,115,22,0.14); -fx-text-fill: #EA580C; -fx-font-weight: 800; -fx-font-size: 11.5px; -fx-padding: 4 10; -fx-background-radius: 999;");
             top.getChildren().addAll(diet, sp, dist);
 
-            // Dish Title + Servings Pill
+            // Dish Title + Remaining / Total Servings Pill + Fairness Pill
             Label title = new Label(d.getFoodName());
             title.getStyleClass().add("title-md");
             title.setWrapText(true);
 
-            HBox pills = new HBox(8);
-            Label serv = new Label(d.getQuantityServings() + " Servings");
-            serv.setStyle("-fx-background-color: #10B981; -fx-text-fill: white; -fx-font-weight: 800; -fx-font-size: 11.5px; -fx-padding: 4 10; -fx-background-radius: 999;");
+            int rem = d.getRemainingServings();
+            HBox pills = new HBox(6);
+            Label serv = new Label(I18nManager.get("split.remaining") + ": " + rem + "/" + d.getQuantityServings());
+            serv.setStyle("-fx-background-color: #10B981; -fx-text-fill: white; -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 9; -fx-background-radius: 999;");
+
+            FairnessMatchingService.FairnessScore fs = donationService.assessFairness(d, rec);
+            String fairText = "HIGH_PRIORITY".equals(fs.tier())
+                    ? I18nManager.get("fairness.priority")
+                    : I18nManager.get("fairness.balanced");
+            Label fairPill = new Label(fairText);
+            fairPill.setStyle("-fx-background-color: rgba(99,102,241,0.14); -fx-text-fill: #4F46E5; -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 9; -fx-background-radius: 999;");
+            pills.getChildren().addAll(serv, fairPill);
+
+            // Dynamic Spoilage & Safe-Transit Risk Pill
+            SpoilageRiskEngine.SpoilageAssessment spoilage = donationService.assessSpoilage(d, receiverOrigin);
+            String riskLabel = switch (spoilage.riskLevel()) {
+                case SAFE -> I18nManager.get("spoilage.safe");
+                case CAUTION -> I18nManager.get("spoilage.caution");
+                case UNSAFE -> I18nManager.get("spoilage.unsafe");
+            };
+            String riskStyle = switch (spoilage.riskLevel()) {
+                case SAFE -> "-fx-background-color: rgba(16,185,129,0.14); -fx-text-fill: #059669;";
+                case CAUTION -> "-fx-background-color: rgba(245,158,11,0.18); -fx-text-fill: #D97706;";
+                case UNSAFE -> "-fx-background-color: rgba(239,68,68,0.18); -fx-text-fill: #DC2626;";
+            };
+            Label spoilagePill = new Label(String.format("%d%% %s • %.0f°C • %s (%dm)",
+                    spoilage.freshnessScore(), I18nManager.get("spoilage.fresh"),
+                    spoilage.ambientTempC(), riskLabel, spoilage.estimatedTransitMinutes()));
+            spoilagePill.setStyle(riskStyle + " -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 10; -fx-background-radius: 999;");
 
             Label expiryPill = buildCountdownPill(d.getBestBeforeTime());
-            pills.getChildren().addAll(serv, expiryPill);
 
             // Donor & Pickup Address
             Label donor = new Label("From: " + (d.getDonorName() != null ? d.getDonorName() : "Verified Donor"));
@@ -189,12 +221,33 @@ public class ReceiverDashboardController {
             addr.setWrapText(true);
             addr.getStyleClass().add("subtitle");
 
-            Button claimBtn = new Button("Claim Food");
-            claimBtn.getStyleClass().add("btn-accent");
-            claimBtn.setMaxWidth(Double.MAX_VALUE);
-            claimBtn.setOnAction(e -> claimDonation(d));
+            // Split-Batch Claim Row
+            int defaultBatch = (rec != null) ? Math.min(rem, rec.getCapacityServings()) : rem;
+            TextField batchField = new TextField(String.valueOf(defaultBatch));
+            batchField.setPrefWidth(78);
 
-            card.getChildren().addAll(top, title, pills, donor, addr, claimBtn);
+            Button claimBtn = new Button(I18nManager.get("split.claim_batch"));
+            claimBtn.getStyleClass().add("btn-accent");
+            claimBtn.setDisable(!spoilage.isSafeToClaim());
+            HBox.setHgrow(claimBtn, Priority.ALWAYS);
+            claimBtn.setMaxWidth(Double.MAX_VALUE);
+            claimBtn.setOnAction(e -> {
+                try {
+                    int qty = Integer.parseInt(batchField.getText().trim());
+                    if (qty <= 0 || qty > rem) {
+                        ToastHelper.showError(SceneNavigator.getPrimaryStage(), I18nManager.get("split.invalid_qty"));
+                        return;
+                    }
+                    claimDonationBatch(d, qty);
+                } catch (NumberFormatException ex) {
+                    ToastHelper.showError(SceneNavigator.getPrimaryStage(), I18nManager.get("split.invalid_qty"));
+                }
+            });
+
+            HBox claimRow = new HBox(8, batchField, claimBtn);
+            claimRow.setAlignment(Pos.CENTER_LEFT);
+
+            card.getChildren().addAll(top, title, pills, spoilagePill, expiryPill, donor, addr, claimRow);
             availableCardsContainer.getChildren().add(card);
         }
     }
@@ -220,12 +273,13 @@ public class ReceiverDashboardController {
         return pill;
     }
 
-    private void claimDonation(FoodDonation selected) {
+    private void claimDonationBatch(FoodDonation selected, int batchServings) {
         User current = SessionManager.getInstance().getCurrentUser();
         if (selected == null || current == null) return;
         try {
-            donationService.claimDonation(selected.getId(), current.getId());
-            ToastHelper.showSuccess(SceneNavigator.getPrimaryStage(), "Claimed '" + selected.getFoodName() + "'!");
+            donationService.claimBatch(selected.getId(), current.getId(), batchServings, receiverOrigin);
+            ToastHelper.showSuccess(SceneNavigator.getPrimaryStage(),
+                    "Claimed " + batchServings + " servings of '" + selected.getFoodName() + "'!");
             handleFilter();
             loadClaimedDonations();
         } catch (DonationExpiredException | DonationAlreadyClaimedException e) {

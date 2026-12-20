@@ -19,6 +19,7 @@ public class FoodDonation implements Exportable {
     private String foodName;
     private FoodType foodType;
     private int quantityServings;
+    private int remainingServings = -1;
     private LocalDateTime preparedTime;
     private LocalDateTime bestBeforeTime;
     private String pickupWindow;
@@ -44,6 +45,7 @@ public class FoodDonation implements Exportable {
         this.foodName = other.foodName;
         this.foodType = other.foodType;
         this.quantityServings = other.quantityServings;
+        this.remainingServings = other.remainingServings;
         this.preparedTime = other.preparedTime;
         this.bestBeforeTime = other.bestBeforeTime;
         this.pickupWindow = other.pickupWindow;
@@ -103,6 +105,17 @@ public class FoodDonation implements Exportable {
             throw new IllegalArgumentException("Quantity must be between 1 and " + MAX_SERVINGS);
         }
         this.quantityServings = quantityServings;
+        if (this.remainingServings < 0) {
+            this.remainingServings = quantityServings;
+        }
+    }
+
+    public int getRemainingServings() {
+        return remainingServings >= 0 ? remainingServings : quantityServings;
+    }
+
+    public void setRemainingServings(int remainingServings) {
+        this.remainingServings = Math.max(0, remainingServings);
     }
 
     public LocalDateTime getPreparedTime() { return preparedTime; }

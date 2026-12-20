@@ -1,6 +1,7 @@
 package com.sharebite.model;
 
 import com.sharebite.model.enums.Role;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,6 +14,7 @@ public class Receiver extends User implements Notifiable {
     private int capacityServings;
     private String address;
     private GeoLocation location;
+    private LocalDateTime lastMealReceivedAt;
     private final List<String> inboxMessages = new ArrayList<>();
 
     public Receiver() {
@@ -81,4 +83,7 @@ public class Receiver extends User implements Notifiable {
     public void setLocation(GeoLocation location) {
         this.location = (location == null) ? new GeoLocation() : location;
     }
+
+    public LocalDateTime getLastMealReceivedAt() { return lastMealReceivedAt; }
+    public void setLastMealReceivedAt(LocalDateTime lastMealReceivedAt) { this.lastMealReceivedAt = lastMealReceivedAt; }
 }

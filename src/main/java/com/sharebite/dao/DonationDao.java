@@ -29,9 +29,9 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
     public FoodDonation save(FoodDonation d) {
         String sql = """
                 INSERT INTO food_donations
-                (donor_id, food_name, food_type, quantity_servings, prepared_time, best_before_time,
+                (donor_id, food_name, food_type, quantity_servings, remaining_servings, prepared_time, best_before_time,
                  pickup_window, pickup_address, latitude, longitude, notes, safety_checked, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection conn = DBConnection.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -39,15 +39,16 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
             ps.setString(2, d.getFoodName());
             ps.setString(3, d.getFoodType().name());
             ps.setInt(4, d.getQuantityServings());
-            ps.setTimestamp(5, Timestamp.valueOf(d.getPreparedTime()));
-            ps.setTimestamp(6, Timestamp.valueOf(d.getBestBeforeTime()));
-            ps.setString(7, d.getPickupWindow());
-            ps.setString(8, d.getPickupAddress());
-            ps.setDouble(9, d.getLocation().getLatitude());
-            ps.setDouble(10, d.getLocation().getLongitude());
-            ps.setString(11, d.getNotes());
-            ps.setBoolean(12, d.isSafetyChecked());
-            ps.setString(13, d.getStatus().name());
+            ps.setInt(5, d.getRemainingServings());
+            ps.setTimestamp(6, Timestamp.valueOf(d.getPreparedTime()));
+            ps.setTimestamp(7, Timestamp.valueOf(d.getBestBeforeTime()));
+            ps.setString(8, d.getPickupWindow());
+            ps.setString(9, d.getPickupAddress());
+            ps.setDouble(10, d.getLocation().getLatitude());
+            ps.setDouble(11, d.getLocation().getLongitude());
+            ps.setString(12, d.getNotes());
+            ps.setBoolean(13, d.isSafetyChecked());
+            ps.setString(14, d.getStatus().name());
             ps.executeUpdate();
 
             try (ResultSet keys = ps.getGeneratedKeys()) {
@@ -106,15 +107,29 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
      */
     public void claimDonation(int donationId, int receiverId)
             throws DonationExpiredException, DonationAlreadyClaimedException {
-        String lockSql = "SELECT status, best_before_time FROM food_donations WHERE id = ? FOR UPDATE";
-        String updateSql = "UPDATE food_donations SET status = 'CLAIMED', claimed_by_receiver_id = ? WHERE id = ?";
-        String insertTaskSql = "INSERT INTO delivery_tasks (donation_id, status) VALUES (?, 'OPEN')";
+        claimBatch(donationId, receiverId, -1);
+    }
+
+    /**
+     * Atomic Split-Batch Claim transaction: lets multiple shelters claim portions of a large
+     * donation concurrently using SELECT ... FOR UPDATE, updating remaining_servings and last_meal_received_at.
+     *
+     * @param requestedServings number of servings to claim, or -1 to claim all remaining servings
+     */
+    public void claimBatch(int donationId, int receiverId, int requestedServings)
+            throws DonationExpiredException, DonationAlreadyClaimedException {
+        String lockSql = "SELECT status, best_before_time, quantity_servings, remaining_servings FROM food_donations WHERE id = ? FOR UPDATE";
+        String updateSql = "UPDATE food_donations SET status = ?, remaining_servings = ?, claimed_by_receiver_id = ? WHERE id = ?";
+        String insertClaimSql = "INSERT INTO donation_claims (donation_id, receiver_id, claimed_servings, status) VALUES (?, ?, ?, 'CLAIMED')";
+        String insertTaskSql = "INSERT IGNORE INTO delivery_tasks (donation_id, status) VALUES (?, 'OPEN')";
+        String updateLastMealSql = "UPDATE receiver_profiles SET last_meal_received_at = NOW() WHERE user_id = ?";
 
         try (Connection conn = DBConnection.getInstance().getConnection()) {
             conn.setAutoCommit(false);
             try {
                 DonationStatus currentStatus;
                 LocalDateTime bestBefore;
+                int remaining;
 
                 try (PreparedStatement lockPs = conn.prepareStatement(lockSql)) {
                     lockPs.setInt(1, donationId);
@@ -124,6 +139,8 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
                         }
                         currentStatus = DonationStatus.valueOf(rs.getString("status"));
                         bestBefore = rs.getTimestamp("best_before_time").toLocalDateTime();
+                        int remCol = rs.getInt("remaining_servings");
+                        remaining = remCol > 0 ? remCol : rs.getInt("quantity_servings");
                     }
                 }
 
@@ -131,15 +148,28 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
                     conn.rollback();
                     throw new DonationExpiredException("This food donation has already expired.");
                 }
-                if (currentStatus != DonationStatus.POSTED) {
+                if (currentStatus != DonationStatus.POSTED || remaining <= 0) {
                     conn.rollback();
-                    throw new DonationAlreadyClaimedException("This donation was already claimed or closed.");
+                    throw new DonationAlreadyClaimedException("This donation was already fully claimed or closed.");
                 }
 
+                int claimQty = (requestedServings <= 0) ? remaining : Math.min(requestedServings, remaining);
+                int newRemaining = remaining - claimQty;
+                DonationStatus nextStatus = (newRemaining == 0) ? DonationStatus.CLAIMED : DonationStatus.POSTED;
+
                 try (PreparedStatement updPs = conn.prepareStatement(updateSql)) {
-                    updPs.setInt(1, receiverId);
-                    updPs.setInt(2, donationId);
+                    updPs.setString(1, nextStatus.name());
+                    updPs.setInt(2, newRemaining);
+                    updPs.setInt(3, receiverId);
+                    updPs.setInt(4, donationId);
                     updPs.executeUpdate();
+                }
+
+                try (PreparedStatement claimPs = conn.prepareStatement(insertClaimSql)) {
+                    claimPs.setInt(1, donationId);
+                    claimPs.setInt(2, receiverId);
+                    claimPs.setInt(3, claimQty);
+                    claimPs.executeUpdate();
                 }
 
                 try (PreparedStatement taskPs = conn.prepareStatement(insertTaskSql)) {
@@ -147,17 +177,22 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
                     taskPs.executeUpdate();
                 }
 
+                try (PreparedStatement mealPs = conn.prepareStatement(updateLastMealSql)) {
+                    mealPs.setInt(1, receiverId);
+                    mealPs.executeUpdate();
+                }
+
                 conn.commit();
             } catch (DonationExpiredException | DonationAlreadyClaimedException ex) {
                 throw ex;
             } catch (SQLException ex) {
                 conn.rollback();
-                throw new DatabaseException("Transaction failed while claiming donation", ex);
+                throw new DatabaseException("Transaction failed while claiming donation batch", ex);
             } finally {
                 conn.setAutoCommit(true);
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Database connection error during claim transaction", e);
+            throw new DatabaseException("Database connection error during split-batch claim", e);
         }
     }
 
@@ -272,6 +307,8 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
         d.setFoodName(rs.getString("food_name"));
         d.setFoodType(FoodType.valueOf(rs.getString("food_type")));
         d.setQuantityServings(rs.getInt("quantity_servings"));
+        int rem = rs.getInt("remaining_servings");
+        d.setRemainingServings(rem > 0 ? rem : d.getQuantityServings());
         d.setPreparedTime(rs.getTimestamp("prepared_time").toLocalDateTime());
         d.setBestBeforeTime(rs.getTimestamp("best_before_time").toLocalDateTime());
         d.setPickupWindow(rs.getString("pickup_window"));

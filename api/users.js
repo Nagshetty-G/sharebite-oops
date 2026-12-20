@@ -8,8 +8,9 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      await sql`ALTER TABLE web_users ADD COLUMN IF NOT EXISTS last_meal_received_at TIMESTAMP NULL`;
       const rows = await sql`
-        SELECT id, name, email, role, status, completed_deliveries, created_at
+        SELECT id, name, email, role, status, completed_deliveries, last_meal_received_at, created_at
         FROM web_users ORDER BY id ASC`;
       return res.status(200).json(rows);
     }

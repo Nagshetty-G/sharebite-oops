@@ -88,7 +88,7 @@ public class UserDao implements CrudDao<User, Integer> {
         String sql = """
                 SELECT u.*,
                        dp.organization_name AS donor_org, dp.donor_type, dp.address AS donor_addr, dp.latitude AS donor_lat, dp.longitude AS donor_lng,
-                       rp.organization_name AS rec_org, rp.receiver_type, rp.capacity_servings, rp.address AS rec_addr, rp.latitude AS rec_lat, rp.longitude AS rec_lng,
+                       rp.organization_name AS rec_org, rp.receiver_type, rp.capacity_servings, rp.address AS rec_addr, rp.latitude AS rec_lat, rp.longitude AS rec_lng, rp.last_meal_received_at,
                        dl.vehicle_type, dl.is_available, dl.current_lat, dl.current_lng
                 FROM users u
                 LEFT JOIN donor_profiles dp ON u.id = dp.user_id
@@ -264,6 +264,8 @@ public class UserDao implements CrudDao<User, Integer> {
             r.setCapacityServings(rs.getInt("capacity_servings"));
             r.setAddress(rs.getString("rec_addr"));
             r.setLocation(new GeoLocation(rs.getDouble("rec_lat"), rs.getDouble("rec_lng")));
+            Timestamp lastMeal = rs.getTimestamp("last_meal_received_at");
+            if (lastMeal != null) r.setLastMealReceivedAt(lastMeal.toLocalDateTime());
         } else if (base instanceof DeliveryPerson dp && rs.getString("vehicle_type") != null) {
             dp.setVehicleType(rs.getString("vehicle_type"));
             dp.setAvailable(rs.getBoolean("is_available"));

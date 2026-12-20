@@ -25,10 +25,14 @@ public final class DemoDataStore {
         USERS.add(new Admin(1, "Asha Admin", "admin@sharebite.org", hash, "9800000001", "APPROVED", "Operations"));
         USERS.add(new Donor(2, "Grand Palace Hotel", "donor1@sharebite.org", hash, "9800000002", "APPROVED",
                 "Grand Palace Hotel", "Hotel", "MG Road, Bengaluru", new GeoLocation(12.9756, 77.6066)));
-        USERS.add(new Receiver(4, "Shanti Old Age Home", "receiver1@sharebite.org", hash, "9800000004", "APPROVED",
-                "Shanti Old Age Home", "Old Age Home", 120, "Indiranagar, Bengaluru", new GeoLocation(12.9784, 77.6408)));
-        USERS.add(new Receiver(5, "Balaji Anath Ashram", "receiver2@sharebite.org", hash, "9800000005", "PENDING",
-                "Balaji Anath Ashram", "Orphanage", 80, "Koramangala, Bengaluru", new GeoLocation(12.9352, 77.6245)));
+        Receiver r1 = new Receiver(4, "Shanti Old Age Home", "receiver1@sharebite.org", hash, "9800000004", "APPROVED",
+                "Shanti Old Age Home", "Old Age Home", 120, "Indiranagar, Bengaluru", new GeoLocation(12.9784, 77.6408));
+        r1.setLastMealReceivedAt(LocalDateTime.now().minusHours(28));
+        USERS.add(r1);
+        Receiver r2 = new Receiver(5, "Balaji Anath Ashram", "receiver2@sharebite.org", hash, "9800000005", "PENDING",
+                "Balaji Anath Ashram", "Orphanage", 80, "Koramangala, Bengaluru", new GeoLocation(12.9352, 77.6245));
+        r2.setLastMealReceivedAt(LocalDateTime.now().minusHours(48));
+        USERS.add(r2);
         USERS.add(new DeliveryPerson(6, "Ravi Volunteer", "delivery1@sharebite.org", hash, "9800000006", "APPROVED",
                 "Two-Wheeler", true, new GeoLocation(12.9716, 77.5946)));
 
@@ -47,6 +51,23 @@ public final class DemoDataStore {
         d1.setSafetyChecked(true);
         d1.setStatus(DonationStatus.POSTED);
         DONATIONS.add(d1);
+
+        FoodDonation dWedding = new FoodDonation();
+        dWedding.setId(3);
+        dWedding.setDonorId(2);
+        dWedding.setDonorName("Grand Palace Hotel");
+        dWedding.setFoodName("Wedding Feast — Pulao, Dal & Roti");
+        dWedding.setFoodType(FoodType.VEG);
+        dWedding.setQuantityServings(200);
+        dWedding.setRemainingServings(200);
+        dWedding.setPreparedTime(LocalDateTime.now().minusMinutes(40));
+        dWedding.setBestBeforeTime(LocalDateTime.now().plusHours(6));
+        dWedding.setPickupWindow("8:00 PM - 11:00 PM");
+        dWedding.setPickupAddress("Palace Grounds, Bengaluru");
+        dWedding.setLocation(new GeoLocation(13.0031, 77.5920));
+        dWedding.setSafetyChecked(true);
+        dWedding.setStatus(DonationStatus.POSTED);
+        DONATIONS.add(dWedding);
 
         FoodDonation d2 = new FoodDonation();
         d2.setId(2);

@@ -13,6 +13,7 @@ USE sharebite_db;
 DROP TABLE IF EXISTS feedback;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS delivery_tasks;
+DROP TABLE IF EXISTS donation_claims;
 DROP TABLE IF EXISTS food_donations;
 DROP TABLE IF EXISTS delivery_profiles;
 DROP TABLE IF EXISTS receiver_profiles;
@@ -48,9 +49,10 @@ CREATE TABLE receiver_profiles (
     organization_name VARCHAR(150) NOT NULL,
     receiver_type     VARCHAR(80)  NOT NULL,
     capacity_servings INT          NOT NULL CHECK (capacity_servings > 0),
-    address           VARCHAR(255) NOT NULL,
-    latitude          DECIMAL(9,6) NOT NULL,
-    longitude         DECIMAL(9,6) NOT NULL,
+    address               VARCHAR(255) NOT NULL,
+    latitude              DECIMAL(9,6) NOT NULL,
+    longitude             DECIMAL(9,6) NOT NULL,
+    last_meal_received_at TIMESTAMP    NULL,
     CONSTRAINT fk_receiver_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -72,6 +74,7 @@ CREATE TABLE food_donations (
     food_name              VARCHAR(150) NOT NULL,
     food_type              ENUM('VEG', 'NON_VEG', 'VEGAN') NOT NULL,
     quantity_servings      INT          NOT NULL CHECK (quantity_servings > 0 AND quantity_servings <= 5000),
+    remaining_servings     INT          NOT NULL DEFAULT 0,
     prepared_time          DATETIME     NOT NULL,
     best_before_time       DATETIME     NOT NULL,
     pickup_window          VARCHAR(100) NOT NULL,
@@ -87,6 +90,18 @@ CREATE TABLE food_donations (
     CONSTRAINT fk_donation_receiver FOREIGN KEY (claimed_by_receiver_id) REFERENCES users(id) ON DELETE SET NULL,
     INDEX idx_donation_status (status),
     INDEX idx_donation_expiry (best_before_time)
+) ENGINE=InnoDB;
+
+-- 5b. Split-Batch Claims (Allows multiple shelters to split one large donation)
+CREATE TABLE donation_claims (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    donation_id      INT NOT NULL,
+    receiver_id      INT NOT NULL,
+    claimed_servings INT NOT NULL CHECK (claimed_servings > 0),
+    status           ENUM('CLAIMED', 'ASSIGNED', 'PICKED_UP', 'DELIVERED') NOT NULL DEFAULT 'CLAIMED',
+    claimed_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_claim_donation FOREIGN KEY (donation_id) REFERENCES food_donations(id) ON DELETE CASCADE,
+    CONSTRAINT fk_claim_receiver FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- 6. Delivery Tasks

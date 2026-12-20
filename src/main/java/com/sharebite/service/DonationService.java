@@ -16,6 +16,7 @@ import com.sharebite.util.DistanceUtil;
 import com.sharebite.util.SessionManager;
 
 import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -27,6 +28,8 @@ import java.util.List;
 public class DonationService {
     private final DonationDao donationDao = new DonationDao();
     private final NotificationDao notificationDao = new NotificationDao();
+    private final SpoilageRiskEngine spoilageEngine = new SpoilageRiskEngine();
+    private final FairnessMatchingService fairnessService = new FairnessMatchingService();
 
     public FoodDonation postDonation(FoodDonation donation) throws InvalidInputException {
         if (!donation.isSafetyChecked()) {
@@ -67,6 +70,24 @@ public class DonationService {
         return DistanceUtil.sortNearestFirst(available, receiverOrigin);
     }
 
+    /** Ranks available drops by Fairness-Weighted Matching (time since last meal + capacity + distance). */
+    public List<FoodDonation> getAvailableDonationsFairnessRanked(com.sharebite.model.Receiver receiver) {
+        List<FoodDonation> available = SessionManager.getInstance().isDemoMode()
+                ? DemoDataStore.getDonations().stream().filter(d -> d.getStatus() == DonationStatus.POSTED).toList()
+                : donationDao.findAvailable();
+        return fairnessService.rankDonationsForReceiver(available, receiver,
+                receiver != null ? receiver.getLastMealReceivedAt() : null);
+    }
+
+    public SpoilageRiskEngine.SpoilageAssessment assessSpoilage(FoodDonation d, GeoLocation receiverOrigin) {
+        return spoilageEngine.assess(d, receiverOrigin);
+    }
+
+    public FairnessMatchingService.FairnessScore assessFairness(FoodDonation d, com.sharebite.model.Receiver receiver) {
+        return fairnessService.scoreMatch(d, receiver,
+                receiver != null ? receiver.getLastMealReceivedAt() : null, LocalDateTime.now());
+    }
+
     // --- Method Overloading Demo (3 overloads of searchDonations) ---
 
     public List<FoodDonation> searchDonations(String keyword) {
@@ -92,6 +113,15 @@ public class DonationService {
 
     public void claimDonation(int donationId, int receiverId)
             throws DonationExpiredException, DonationAlreadyClaimedException {
+        claimBatch(donationId, receiverId, -1, null);
+    }
+
+    /**
+     * Split-Batch Claim with Dynamic Spoilage & Safe-Transit check.
+     * Multiple shelters can split a large donation concurrently; unsafe transit is blocked.
+     */
+    public void claimBatch(int donationId, int receiverId, int requestedServings, GeoLocation receiverOrigin)
+            throws DonationExpiredException, DonationAlreadyClaimedException {
         if (SessionManager.getInstance().isDemoMode()) {
             FoodDonation target = DemoDataStore.getDonations().stream()
                     .filter(d -> d.getId() == donationId).findFirst()
@@ -99,20 +129,48 @@ public class DonationService {
             if (target.getBestBeforeTime().isBefore(LocalDateTime.now())) {
                 throw new DonationExpiredException("This food donation has already expired.");
             }
-            if (target.getStatus() != DonationStatus.POSTED) {
-                throw new DonationAlreadyClaimedException("This donation was already claimed or closed.");
+            SpoilageRiskEngine.SpoilageAssessment assessment = spoilageEngine.assess(target, receiverOrigin);
+            if (!assessment.isSafeToClaim()) {
+                throw new DonationExpiredException("Blocked by Safe-Transit Engine: food freshness ("
+                        + assessment.freshnessScore() + "%) is too low for "
+                        + assessment.estimatedTransitMinutes() + " min ride at "
+                        + String.format("%.1f°C", assessment.ambientTempC()) + ".");
             }
-            target.setStatus(DonationStatus.CLAIMED);
+            int remaining = target.getRemainingServings();
+            if (target.getStatus() != DonationStatus.POSTED || remaining <= 0) {
+                throw new DonationAlreadyClaimedException("This donation was already fully claimed.");
+            }
+            int claimQty = (requestedServings <= 0) ? remaining : Math.min(requestedServings, remaining);
+            int newRem = remaining - claimQty;
+            target.setRemainingServings(newRem);
+            if (newRem == 0) target.setStatus(DonationStatus.CLAIMED);
             target.setClaimedByReceiverId(receiverId);
-            DemoDataStore.addTaskForDonation(target);
+            DemoDataStore.getUsers().stream()
+                    .filter(u -> u.getId() == receiverId && u instanceof com.sharebite.model.Receiver)
+                    .map(u -> (com.sharebite.model.Receiver) u)
+                    .findFirst()
+                    .ifPresent(r -> r.setLastMealReceivedAt(LocalDateTime.now()));
+            FoodDonation batchCopy = new FoodDonation(target);
+            batchCopy.setQuantityServings(claimQty);
+            DemoDataStore.addTaskForDonation(batchCopy);
             return;
         }
-        donationDao.claimDonation(donationId, receiverId);
+        java.util.Optional<FoodDonation> existingOpt = donationDao.findById(donationId);
+        if (existingOpt.isPresent()) {
+            SpoilageRiskEngine.SpoilageAssessment assessment = spoilageEngine.assess(existingOpt.get(), receiverOrigin);
+            if (!assessment.isSafeToClaim()) {
+                throw new DonationExpiredException("Blocked by Safe-Transit Engine: freshness "
+                        + assessment.freshnessScore() + "% is unsafe for "
+                        + assessment.estimatedTransitMinutes() + " min ride at "
+                        + String.format("%.1f°C", assessment.ambientTempC()) + ".");
+            }
+        }
+        donationDao.claimBatch(donationId, receiverId, requestedServings);
         donationDao.findById(donationId).ifPresent(d ->
                 notificationDao.save(new Notification(d.getDonorId(),
-                        "Donation Claimed!",
-                        "Your listing '" + d.getFoodName() + "' has been claimed.")));
-        ActivityLogger.log("Receiver#" + receiverId, "Claimed donation #" + donationId);
+                        "Donation Batch Claimed!",
+                        "A shelter claimed " + (requestedServings > 0 ? requestedServings + " servings from '" : "'") + d.getFoodName() + "'.")));
+        ActivityLogger.log("Receiver#" + receiverId, "Claimed batch (" + requestedServings + ") of donation #" + donationId);
     }
 
     public boolean cancelDonation(FoodDonation donation) throws InvalidInputException {

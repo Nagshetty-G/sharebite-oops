@@ -478,8 +478,9 @@
 
     const state = {
       donations: [
-        { id: 1, donorName: 'Grand Palace Hotel', name: 'Veg Pulao & Paneer Curry', type: 'Vegetarian', qty: 60, win: '7:00 PM - 9:00 PM', addr: 'MG Road, Bengaluru', dist: 1.4, status: 'Posted', receiver: '-', volunteer: '-' },
-        { id: 2, donorName: 'Grand Palace Hotel', name: 'Chicken Biryani', type: 'Non-Vegetarian', qty: 50, win: '6:30 PM - 8:00 PM', addr: 'MG Road, Bengaluru', dist: 3.7, status: 'Claimed', receiver: 'Shanti Old Age Home', volunteer: '-' }
+        { id: 1, donorName: 'Grand Palace Hotel', donorLat: 12.9756, donorLng: 77.6066, name: 'Veg Pulao & Paneer Curry', type: 'Vegetarian', qty: 60, remaining: 60, preparedAt: new Date(Date.now() - 3600000).toISOString(), win: '7:00 PM - 9:00 PM', addr: 'MG Road, Bengaluru', dist: 1.4, status: 'Posted', receiver: '-', volunteer: '-' },
+        { id: 3, donorName: 'Grand Palace Hotel', donorLat: 13.0031, donorLng: 77.5920, name: 'Wedding Feast — Pulao & Dal', type: 'Vegetarian', qty: 200, remaining: 200, preparedAt: new Date(Date.now() - 2400000).toISOString(), win: '8:00 PM - 11:00 PM', addr: 'Palace Grounds, Bengaluru', dist: 2.8, status: 'Posted', receiver: '-', volunteer: '-' },
+        { id: 2, donorName: 'Grand Palace Hotel', donorLat: 12.9756, donorLng: 77.6066, name: 'Chicken Biryani', type: 'Non-Vegetarian', qty: 50, remaining: 0, preparedAt: new Date(Date.now() - 7200000).toISOString(), win: '6:30 PM - 8:00 PM', addr: 'MG Road, Bengaluru', dist: 3.7, status: 'Claimed', receiver: 'Shanti Old Age Home', volunteer: '-' }
       ],
       users: [
         { id: 1, name: 'Asha Admin', email: 'admin@sharebite.org', role: 'Admin', status: 'APPROVED', completed_deliveries: 0 },
@@ -540,7 +541,12 @@
         supVehicle: 'Vehicle / Transport', supContainer: 'Food Containers', supAmtLbl: 'Amount (INR ₹)',
         supDetailsLbl: 'Details / Message', supSubmitBtn: 'Submit Contribution',
         supHistoryTitle: 'Food Usage & Work History', supListTitle: 'Recent Community Supporters',
-        toastSupportOk: 'Thank you for your generous contribution!'
+        toastSupportOk: 'Thank you for your generous contribution!',
+        riskSafe: 'Safe', riskCaution: 'Caution', riskUnsafe: 'Unsafe Transit',
+        fairHigh: 'High Priority Match', fairStd: 'Fairness Match',
+        claimBatchBtn: 'Claim Batch',
+        errUnsafeTransit: 'Transit time is too long for this food at current outdoor temperature!',
+        errInvalidQty: 'Enter a valid servings amount between 1 and remaining.'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -586,7 +592,12 @@
         supVehicle: 'वाहन / परिवहन', supContainer: 'भोजन कंटेनर', supAmtLbl: 'राशि (INR ₹)',
         supDetailsLbl: 'विवरण / संदेश', supSubmitBtn: 'योगदान जमा करें',
         supHistoryTitle: 'भोजन उपयोग और कार्य इतिहास', supListTitle: 'हालिया सहयोगी',
-        toastSupportOk: 'आपके उदार योगदान के लिए धन्यवाद!'
+        toastSupportOk: 'आपके उदार योगदान के लिए धन्यवाद!',
+        riskSafe: 'सुरक्षित', riskCaution: 'सावधानी', riskUnsafe: 'यात्रा असुरक्षित',
+        fairHigh: 'उच्च प्राथमिकता', fairStd: 'निष्पक्ष मिलान',
+        claimBatchBtn: 'बैच क्लेम करें',
+        errUnsafeTransit: 'मौजूदा तापमान में यह भोजन इतनी दूर ले जाना सुरक्षित नहीं है!',
+        errInvalidQty: 'कृपया 1 और शेष मात्रा के बीच सही संख्या दर्ज करें।'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -624,7 +635,12 @@
         recPhonePh: 'ನಿಮ್ಮ ಫೋನ್ (+91... SMS ಗಾಗಿ ಕಡ್ಡಾಯ)',
         errNeedDonorPhone: 'ಡೆಲಿವರಿ SMS ಪಡೆಯಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ (+91...) ನಮೂದಿಸಿ!',
         errNeedRecPhone: 'ಆಹಾರ ಕ್ಲೈಮ್ ಮಾಡುವ ಮೊದಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ (+91...) ನಮೂದಿಸಿ!',
-        detectGps: '📍 ನನ್ನ ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಿ', toastGpsOk: 'ಸ್ಥಳವನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ!'
+        detectGps: '📍 ನನ್ನ ಸ್ಥಳವನ್ನು ಪತ್ತೆ ಮಾಡಿ', toastGpsOk: 'ಸ್ಥಳವನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ!',
+        riskSafe: 'ಸುರಕ್ಷಿತ', riskCaution: 'ಎಚ್ಚರಿಕೆ', riskUnsafe: 'ಪ್ರಯಾಣ ಅಸುರಕ್ಷಿತ',
+        fairHigh: 'ಹೆಚ್ಚಿನ ಆದ್ಯತೆ', fairStd: 'ನ್ಯಾಯಯುತ ಆಯ್ಕೆ',
+        claimBatchBtn: 'ಭಾಗವನ್ನು ಪಡೆಯಿರಿ',
+        errUnsafeTransit: 'ಪ್ರಸ್ತುತ ತಾಪಮಾನದಲ್ಲಿ ಈ ಆಹಾರವನ್ನು ಇಷ್ಟು ದೂರ ಸಾಗಿಸುವುದು ಸುರಕ್ಷಿತವಲ್ಲ!',
+        errInvalidQty: 'ದಯವಿಟ್ಟು 1 ಮತ್ತು ಉಳಿದ ಪ್ರಮಾಣದ ನಡುವಿನ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.'
       },
       te: {
         darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
@@ -662,7 +678,12 @@
         recPhonePh: 'మీ ఫోన్ (+91... SMS కోసం తప్పనిసరి)',
         errNeedDonorPhone: 'డెలివరీ SMS పొందడానికి దయచేసి మీ ఫోన్ నంబర్ (+91...) నమోదు చేయండి!',
         errNeedRecPhone: 'ఆహారం క్లెయిమ్ చేయడానికి ముందు మీ ఫోన్ నంబర్ (+91...) నమోదు చేయండి!',
-        detectGps: '📍 నా స్థానాన్ని గుర్తించండి', toastGpsOk: 'స్థానం అప్‌డేట్ అయింది!'
+        detectGps: '📍 నా స్థానాన్ని గుర్తించండి', toastGpsOk: 'స్థానం అప్‌డేట్ అయింది!',
+        riskSafe: 'సురక్షితం', riskCaution: 'జాగ్రత్త', riskUnsafe: 'ప్రయాణం సురక్షితం కాదు',
+        fairHigh: 'అధిక ప్రాధాన్యత', fairStd: 'న్యాయమైన మ్యాచ్',
+        claimBatchBtn: 'బాచ్ క్లెయిమ్ చేయండి',
+        errUnsafeTransit: 'ప్రస్తుత ఉష్ణోగ్రత వద్ద ఈ ఆహారాన్ని ఇంత దూరం తీసుకెళ్లడం సురక్షితం కాదు!',
+        errInvalidQty: 'దయచేసి 1 మరియు మిగిలిన మొత్తానికి మధ్య సరైన సంఖ్యను నమోదు చేయండి.'
       },
       ta: {
         darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
@@ -700,7 +721,12 @@
         recPhonePh: 'உங்கள் எண் (+91... SMS க்கு அவசியம்)',
         errNeedDonorPhone: 'டெலிவரி SMS பெற உங்கள் தொலைபேசி எண்ணை (+91...) உள்ளிடவும்!',
         errNeedRecPhone: 'உணவைப் பெறுவதற்கு முன் உங்கள் தொலைபேசி எண்ணை (+91...) உள்ளிடவும்!',
-        detectGps: '📍 என் இருப்பிடத்தைக் கண்டறி', toastGpsOk: 'இருப்பிடம் புதுப்பிக்கப்பட்டது!'
+        detectGps: '📍 என் இருப்பிடத்தைக் கண்டறி', toastGpsOk: 'இருப்பிடம் புதுப்பிக்கப்பட்டது!',
+        riskSafe: 'பாதுகாப்பானது', riskCaution: 'கவனம்', riskUnsafe: 'பயணம் பாதுகாப்பற்றது',
+        fairHigh: 'முன்னுரிமை', fairStd: 'நியாயமான தேர்வு',
+        claimBatchBtn: 'பங்கு பெறுக',
+        errUnsafeTransit: 'தற்போதைய வெப்பநிலையில் இந்த உணவை இவ்வளவு தூரம் எடுத்துச் செல்வது பாதுகாப்பற்றது!',
+        errInvalidQty: '1 மற்றும் மீதமுள்ள அளவிற்குள் சரியான எண்ணை உள்ளிடவும்.'
       },
       mr: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
@@ -738,7 +764,12 @@
         recPhonePh: 'तुमचा फोन (+91... SMS साठी आवश्यक)',
         errNeedDonorPhone: 'डिलिव्हरी SMS मिळवण्यासाठी कृपया तुमचा फोन नंबर (+91...) टाका!',
         errNeedRecPhone: 'अन्न क्लेम करण्यापूर्वी कृपया तुमचा फोन नंबर (+91...) टाका!',
-        detectGps: '📍 माझे स्थान शोधा', toastGpsOk: 'स्थान अपडेट झाले!'
+        detectGps: '📍 माझे स्थान शोधा', toastGpsOk: 'स्थान अपडेट झाले!',
+        riskSafe: 'सुरक्षित', riskCaution: 'सावधगिरी', riskUnsafe: 'प्रवास असुरक्षित',
+        fairHigh: 'उच्च प्राधान्य', fairStd: 'योग्य जुळणी',
+        claimBatchBtn: 'भाग क्लेम करा',
+        errUnsafeTransit: 'सध्याच्या तापमानात हे अन्न इतक्या दूर नेणे सुरक्षित नाही!',
+        errInvalidQty: 'कृपया 1 ते शिल्लक प्रमाणातील योग्य संख्या टाका.'
       }
     };
 
@@ -1015,7 +1046,9 @@
           state.donations = rows.map(r => ({
             id: r.id, donorName: r.donor_name, donorPhone: r.donor_phone || '',
             donorLat: Number(r.donor_lat || 12.9756), donorLng: Number(r.donor_lng || 77.6066),
-            name: r.name, type: r.food_type, qty: r.qty,
+            name: r.name, type: r.food_type, qty: Number(r.qty),
+            remaining: r.remaining_servings != null ? Number(r.remaining_servings) : (r.status === 'Posted' ? Number(r.qty) : 0),
+            preparedAt: r.prepared_at || r.created_at || new Date().toISOString(),
             win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status,
             receiver: r.receiver, receiverPhone: r.receiver_phone || '',
             receiverLat: Number(r.receiver_lat || 12.9784), receiverLng: Number(r.receiver_lng || 77.6408),
@@ -1114,33 +1147,127 @@
       `).join('');
     }
 
+    // Spoilage & Safe-Transit + Fairness Matching (synced with Java engine)
+    let cachedWeather = { temp: 28.0, ts: 0 };
+    async function refreshWeatherTemp(lat, lng) {
+      if (Date.now() - cachedWeather.ts < 600000) return cachedWeather.temp;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true`);
+        if (res.ok) {
+          const j = await res.json();
+          if (j.current_weather && typeof j.current_weather.temperature === 'number') {
+            cachedWeather = { temp: j.current_weather.temperature, ts: Date.now() };
+            if (currentRole === 'Receiver') renderReceiver();
+          }
+        }
+      } catch (_) {}
+      return cachedWeather.temp;
+    }
+
+    function haversineKmWeb(lat1, lng1, lat2, lng2) {
+      const R = 6371, rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function inferPerishabilityWeb(d) {
+      const n = (d.name || '').toLowerCase();
+      if (/paneer|curry|gravy|biryani|chicken|mutton|fish|milk|dairy|curd|dosa|idli|rice|pulao/.test(n) || d.type === 'Non-Vegetarian') {
+        return { label: 'High-Risk', baseHours: 4.5, q10: 1.55 };
+      }
+      if (/bread|biscuit|bakery|snack|roti|dry|fruit|muffin|bun|cake/.test(n)) {
+        return { label: 'Low-Risk', baseHours: 14.0, q10: 1.15 };
+      }
+      return { label: 'Medium-Risk', baseHours: 8.0, q10: 1.35 };
+    }
+
+    function assessSpoilageWeb(d) {
+      const p = inferPerishabilityWeb(d);
+      const temp = cachedWeather.temp;
+      const dLat = d.donorLat ?? 12.9756, dLng = d.donorLng ?? 77.6066;
+      refreshWeatherTemp(dLat, dLng);
+      const distKm = haversineKmWeb(dLat, dLng, receiverGps[0], receiverGps[1]);
+      const transitMin = Math.max(5, Math.round((distKm / 22) * 60 + 5));
+      const elapsedHrs = d.preparedAt ? Math.max(0, (Date.now() - new Date(d.preparedAt).getTime()) / 3600000) : 1.0;
+      const tempFactor = Math.pow(p.q10, (temp - 20) / 10);
+      const effectiveHrs = elapsedHrs + (transitMin / 60) * 1.15;
+      const safeWindowHrs = p.baseHours / tempFactor;
+      const score = Math.max(0, Math.min(100, Math.round((1 - effectiveHrs / safeWindowHrs) * 100)));
+      const level = score >= 60 ? 'SAFE' : (score >= 30 ? 'CAUTION' : 'UNSAFE');
+      return { score, temp: temp.toFixed(0), transitMin, distKm: distKm.toFixed(1), level };
+    }
+
+    function assessFairnessWeb(d) {
+      const u = currentUser ? state.users.find(x => x.id === currentUser.id) : null;
+      const lastMeal = u && u.last_meal_received_at ? new Date(u.last_meal_received_at).getTime() : (Date.now() - 28 * 3600000);
+      const hrsSince = Math.min(72, Math.max(0, (Date.now() - lastMeal) / 3600000));
+      const hungerPts = (hrsSince / 72) * 50;
+      const distKm = haversineKmWeb(d.donorLat ?? 12.9756, d.donorLng ?? 77.6066, receiverGps[0], receiverGps[1]);
+      const distPts = Math.max(0, 25 - distKm * 1.2);
+      const score = Math.round(hungerPts + distPts + 15);
+      return { score, high: hrsSince >= 18 };
+    }
+
     // Receiver
     function renderReceiver() {
       const q = (document.getElementById('rSearch').value || '').toLowerCase();
       const t = document.getElementById('rType').value;
-      const list = state.donations.filter(d => d.status === 'Posted' && d.name.toLowerCase().includes(q) && (t === 'ALL' || d.type === t));
-      document.getElementById('receiverFeed').innerHTML = list.map(d => `
+      const list = state.donations
+        .filter(d => d.status === 'Posted' && (d.remaining ?? d.qty) > 0 && d.name.toLowerCase().includes(q) && (t === 'ALL' || d.type === t))
+        .map(d => ({ d, spoil: assessSpoilageWeb(d), fair: assessFairnessWeb(d) }))
+        .sort((a, b) => b.fair.score - a.fair.score);
+
+      document.getElementById('receiverFeed').innerHTML = list.map(({ d, spoil, fair }) => {
+        const rem = d.remaining ?? d.qty;
+        const riskColor = spoil.level === 'SAFE' ? 'background:#d1fae5;color:#065f46;' : (spoil.level === 'CAUTION' ? 'background:#fef3c7;color:#92400e;' : 'background:#fee2e2;color:#991b1b;');
+        const riskText = spoil.level === 'SAFE' ? tr('riskSafe') : (spoil.level === 'CAUTION' ? tr('riskCaution') : tr('riskUnsafe'));
+        const fairBadge = fair.high ? tr('fairHigh') : tr('fairStd');
+        return `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="pill">${trFoodType(d.type)}</span><span class="pill orange">${d.dist} km</span></div>
+          <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <span class="pill">${trFoodType(d.type)}</span>
+            <span class="pill orange">${spoil.distKm} km • ~${spoil.transitMin}m</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <span class="pill" style="${riskColor}">${riskText} • ${spoil.score}% • ${spoil.temp}°C</span>
+            <span class="pill" style="background:#e0e7ff;color:#3730a3;">${fairBadge}</span>
+          </div>
           <h3 style="margin-bottom:6px;">${trDyn(d.name)}</h3>
-          <p style="font-size:12.5px; color:var(--muted);">${tr('byWord')} ${trDyn(d.donorName || '-')} • ${d.qty} ${tr('servingsWord')}</p>
-          <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">${d.addr}</p>
-          <button class="btn btn-accent" style="width:100%;" onclick="claimFood(${d.id})">${tr('claimBtn')}</button>
-        </div>`).join('') || '<p style="color:var(--muted);">-</p>';
+          <p style="font-size:12.5px; color:var(--muted);">${tr('byWord')} ${trDyn(d.donorName || '-')} • <strong>${rem}/${d.qty}</strong> ${tr('servingsWord')}</p>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">${d.addr}</p>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="batchQty-${d.id}" type="number" min="1" max="${rem}" value="${rem}" class="input" style="max-width:86px; margin:0; text-align:center;" />
+            <button class="btn ${spoil.level === 'UNSAFE' ? 'btn-ghost' : 'btn-accent'}" style="flex:1;" onclick="claimFood(${d.id})">${rem < d.qty || rem >= 100 ? tr('claimBatchBtn') : tr('claimBtn')}</button>
+          </div>
+        </div>`;
+      }).join('') || '<p style="color:var(--muted);">-</p>';
     }
     async function claimFood(id) {
       const recPhone = document.getElementById('rPhone')?.value.trim() || '';
       if (!isValidPhone(recPhone)) return toast(tr('errNeedRecPhone'));
+      const d = state.donations.find(x => x.id === id);
+      if (!d) return;
+      const spoil = assessSpoilageWeb(d);
+      if (spoil.level === 'UNSAFE') return toast(tr('errUnsafeTransit'));
+      const rem = d.remaining ?? d.qty;
+      const reqQty = Number(document.getElementById(`batchQty-${id}`)?.value || rem);
+      if (!Number.isInteger(reqQty) || reqQty <= 0 || reqQty > rem) return toast(tr('errInvalidQty'));
       const recName = currentUser ? currentUser.name : 'Shanti Old Age Home';
       try {
         await fetch('/api/donations', {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, status: 'Claimed', receiver: recName, receiverPhone: recPhone, receiverLat: receiverGps[0], receiverLng: receiverGps[1] })
+          body: JSON.stringify({ id, action: 'claimBatch', claimQty: reqQty, receiver: recName, receiverPhone: recPhone, receiverLat: receiverGps[0], receiverLng: receiverGps[1] })
         });
         await syncFromNeon();
       } catch (_) {
-        const d = state.donations.find(x => x.id === id);
-        if (d) { d.status = 'Claimed'; d.receiver = recName; d.receiverPhone = recPhone; d.receiverLat = receiverGps[0]; d.receiverLng = receiverGps[1]; }
+        const newRem = rem - reqQty;
+        if (newRem === 0) {
+          d.status = 'Claimed'; d.remaining = 0; d.receiver = recName; d.receiverPhone = recPhone; d.receiverLat = receiverGps[0]; d.receiverLng = receiverGps[1];
+        } else {
+          d.qty = newRem; d.remaining = newRem;
+          state.donations.unshift({ ...d, id: Date.now(), qty: reqQty, remaining: 0, status: 'Claimed', receiver: recName, receiverPhone: recPhone, receiverLat: receiverGps[0], receiverLng: receiverGps[1] });
+        }
       }
       renderReceiver(); toast(tr('toastClaimed'));
     }
