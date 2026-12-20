@@ -18,6 +18,8 @@ import com.sharebite.ui.ToastHelper;
 import com.sharebite.ui.animation.AnimationHelper;
 import com.sharebite.util.DistanceUtil;
 import com.sharebite.util.SessionManager;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -74,6 +76,7 @@ public class ReceiverDashboardController {
     private GeoLocation receiverOrigin = new GeoLocation();
     private WebEngine miniMapEngine;
     private boolean miniMapReady = false;
+    private Timeline liveTicker;
     private static final DateTimeFormatter CLOCK_FMT = DateTimeFormatter.ofPattern("hh:mm a");
 
     @FXML
@@ -104,6 +107,41 @@ public class ReceiverDashboardController {
         NotificationCellHelper.applyFloatingCards(notificationsList);
         handleFilter();
         loadClaimedDonations();
+        startLiveTicker();
+    }
+
+    private void startLiveTicker() {
+        if (liveTicker != null) liveTicker.stop();
+        liveTicker = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), e -> refreshCardLiveLabels()));
+        liveTicker.setCycleCount(Timeline.INDEFINITE);
+        liveTicker.play();
+        if (availableCardsContainer != null) {
+            availableCardsContainer.sceneProperty().addListener((obs, oldScene, newScene) -> {
+                if (newScene == null && liveTicker != null) liveTicker.stop();
+            });
+        }
+    }
+
+    private void refreshCardLiveLabels() {
+        if (availableCardsContainer == null) return;
+        for (javafx.scene.Node n : availableCardsContainer.getChildren()) {
+            if (!(n instanceof VBox card)) continue;
+            Object ud = card.getUserData();
+            if (!(ud instanceof FoodDonation d)) continue;
+            Label spoilagePill = (Label) card.lookup("#spoilagePill");
+            Label agePill = (Label) card.lookup("#agePill");
+            Label expiryPill = (Label) card.lookup("#expiryPill");
+            if (spoilagePill != null) {
+                SpoilageRiskEngine.SpoilageAssessment sp = donationService.assessSpoilage(d, receiverOrigin);
+                spoilagePill.setText(formatSpoilageText(sp));
+            }
+            if (agePill != null) {
+                agePill.setText("Donated " + formatElapsedAge(d.getPreparedTime() != null ? d.getPreparedTime() : d.getCreatedAt()));
+            }
+            if (expiryPill != null) {
+                expiryPill.setText(formatCountdownText(d.getBestBeforeTime()));
+            }
+        }
     }
 
     private void initMiniMap() {
@@ -197,22 +235,21 @@ public class ReceiverDashboardController {
 
             // Dynamic Spoilage & Safe-Transit Risk Pill
             SpoilageRiskEngine.SpoilageAssessment spoilage = donationService.assessSpoilage(d, receiverOrigin);
-            String riskLabel = switch (spoilage.riskLevel()) {
-                case SAFE -> I18nManager.get("spoilage.safe");
-                case CAUTION -> I18nManager.get("spoilage.caution");
-                case UNSAFE -> I18nManager.get("spoilage.unsafe");
-            };
             String riskStyle = switch (spoilage.riskLevel()) {
                 case SAFE -> "-fx-background-color: rgba(16,185,129,0.14); -fx-text-fill: #059669;";
                 case CAUTION -> "-fx-background-color: rgba(245,158,11,0.18); -fx-text-fill: #D97706;";
                 case UNSAFE -> "-fx-background-color: rgba(239,68,68,0.18); -fx-text-fill: #DC2626;";
             };
-            Label spoilagePill = new Label(String.format("%d%% %s • %.0f°C • %s (%dm)",
-                    spoilage.freshnessScore(), I18nManager.get("spoilage.fresh"),
-                    spoilage.ambientTempC(), riskLabel, spoilage.estimatedTransitMinutes()));
+            Label spoilagePill = new Label(formatSpoilageText(spoilage));
+            spoilagePill.setId("spoilagePill");
             spoilagePill.setStyle(riskStyle + " -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 10; -fx-background-radius: 999;");
 
+            Label agePill = new Label("Donated " + formatElapsedAge(d.getPreparedTime() != null ? d.getPreparedTime() : d.getCreatedAt()));
+            agePill.setId("agePill");
+            agePill.setStyle("-fx-background-color: rgba(148,163,184,0.16); -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 10; -fx-background-radius: 999;");
+
             Label expiryPill = buildCountdownPill(d.getBestBeforeTime());
+            expiryPill.setId("expiryPill");
 
             // Donor & Pickup Address
             Label donor = new Label("From: " + (d.getDonorName() != null ? d.getDonorName() : "Verified Donor"));
@@ -247,27 +284,54 @@ public class ReceiverDashboardController {
             HBox claimRow = new HBox(8, batchField, claimBtn);
             claimRow.setAlignment(Pos.CENTER_LEFT);
 
-            card.getChildren().addAll(top, title, pills, spoilagePill, expiryPill, donor, addr, claimRow);
+            card.setUserData(d);
+            card.getChildren().addAll(top, title, pills, spoilagePill, agePill, expiryPill, donor, addr, claimRow);
             availableCardsContainer.getChildren().add(card);
         }
     }
 
+    private String formatSpoilageText(SpoilageRiskEngine.SpoilageAssessment spoilage) {
+        String riskLabel = switch (spoilage.riskLevel()) {
+            case SAFE -> I18nManager.get("spoilage.safe");
+            case CAUTION -> I18nManager.get("spoilage.caution");
+            case UNSAFE -> I18nManager.get("spoilage.unsafe");
+        };
+        long safeH = spoilage.safeRemainingMinutes() / 60;
+        long safeM = spoilage.safeRemainingMinutes() % 60;
+        return String.format("%d%% %s • Safe ~%dh %02dm @ %.1f°C • %s (%dm)",
+                spoilage.freshnessScore(), I18nManager.get("spoilage.fresh"),
+                safeH, safeM, spoilage.ambientTempC(), riskLabel, spoilage.estimatedTransitMinutes());
+    }
+
+    private String formatElapsedAge(LocalDateTime ts) {
+        if (ts == null) return "0s ago";
+        long secs = Math.max(0L, Duration.between(ts, LocalDateTime.now()).getSeconds());
+        long h = secs / 3600;
+        long m = (secs % 3600) / 60;
+        long s = secs % 60;
+        if (h > 0) return String.format("%dh %dm %02ds ago", h, m, s);
+        if (m > 0) return String.format("%dm %02ds ago", m, s);
+        return s + "s ago";
+    }
+
+    private String formatCountdownText(LocalDateTime bestBefore) {
+        if (bestBefore == null) return "Fresh";
+        long secs = Duration.between(LocalDateTime.now(), bestBefore).getSeconds();
+        if (secs <= 0) return "Expired";
+        long h = secs / 3600;
+        long m = (secs % 3600) / 60;
+        long s = secs % 60;
+        return String.format("Expires in %dh %02dm %02ds (%s)", h, m, s, bestBefore.format(CLOCK_FMT));
+    }
+
     private Label buildCountdownPill(LocalDateTime bestBefore) {
-        if (bestBefore == null) return new Label("Fresh");
-        long mins = Duration.between(LocalDateTime.now(), bestBefore).toMinutes();
-        String text;
-        String style;
-        if (mins <= 0) {
-            text = "Expired";
-            style = "-fx-background-color: rgba(239,68,68,0.18); -fx-text-fill: #DC2626;";
-        } else {
-            long h = mins / 60;
-            long m = mins % 60;
-            text = String.format("Expires in %dh %02dm (%s)", h, m, bestBefore.format(CLOCK_FMT));
-            style = mins < 60
-                    ? "-fx-background-color: rgba(239,68,68,0.16); -fx-text-fill: #DC2626;"
-                    : "-fx-background-color: rgba(16,185,129,0.14); -fx-text-fill: #059669;";
-        }
+        String text = formatCountdownText(bestBefore);
+        long mins = bestBefore != null ? Duration.between(LocalDateTime.now(), bestBefore).toMinutes() : 999;
+        String style = mins <= 0
+                ? "-fx-background-color: rgba(239,68,68,0.18); -fx-text-fill: #DC2626;"
+                : mins < 60
+                ? "-fx-background-color: rgba(239,68,68,0.16); -fx-text-fill: #DC2626;"
+                : "-fx-background-color: rgba(16,185,129,0.14); -fx-text-fill: #059669;";
         Label pill = new Label(text);
         pill.setStyle(style + " -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 10; -fx-background-radius: 999;");
         return pill;

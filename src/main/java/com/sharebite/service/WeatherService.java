@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Fetches live outdoor ambient temperature via Open-Meteo (free, no API key)
- * with a 10-minute cache and graceful offline fallback.
+ * with a 30-second cache and graceful offline fallback.
  */
 public class WeatherService {
     private static final double OFFLINE_DEFAULT_TEMP_C = 28.0;
@@ -30,7 +30,7 @@ public class WeatherService {
     public WeatherReading getAmbientTemperature(double lat, double lng) {
         String key = String.format("%.2f,%.2f", lat, lng);
         CachedReading cached = cache.get(key);
-        if (cached != null && Duration.between(cached.fetchedAt(), Instant.now()).toMinutes() < 10) {
+        if (cached != null && Duration.between(cached.fetchedAt(), Instant.now()).toSeconds() < 30) {
             return cached.reading();
         }
 

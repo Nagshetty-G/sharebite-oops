@@ -129,4 +129,17 @@ class SpoilageAndFairnessTest {
         assertThrows(DonationExpiredException.class,
                 () -> service.claimBatch(risky.getId(), 4, 30, new GeoLocation(12.2958, 76.6394)));
     }
+
+    @Test
+    void hotterWeatherShortensAutoPredictedShelfLife() {
+        SpoilageRiskEngine engine = new SpoilageRiskEngine();
+        var coolPaneer = engine.predictShelfLifePure("Paneer Butter Masala", FoodType.VEG, 20.0, true);
+        var hotPaneer = engine.predictShelfLifePure("Paneer Butter Masala", FoodType.VEG, 36.0, true);
+        var dryBiscuits = engine.predictShelfLifePure("Dry Bakery Biscuits", FoodType.VEG, 36.0, true);
+
+        assertTrue(coolPaneer.safeMinutes() > hotPaneer.safeMinutes(),
+                "Warmer outdoor temperature must shorten predicted safe duration");
+        assertTrue(dryBiscuits.safeMinutes() > hotPaneer.safeMinutes(),
+                "Dry snacks must last longer than paneer gravy at the same temperature");
+    }
 }

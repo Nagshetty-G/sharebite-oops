@@ -8,6 +8,7 @@ import com.sharebite.model.User;
 import com.sharebite.model.enums.FoodType;
 import com.sharebite.service.DonationService;
 import com.sharebite.service.NotificationService;
+import com.sharebite.service.SpoilageRiskEngine;
 import com.sharebite.ui.NotificationCellHelper;
 import com.sharebite.ui.SceneNavigator;
 import com.sharebite.ui.ToastHelper;
@@ -31,6 +32,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /** Controller for the Donor Dashboard (post food, safety checklist, history TableView, CSV export). */
 public class DonorDashboardController {
@@ -88,6 +90,7 @@ public class DonorDashboardController {
 
     private final DonationService donationService = new DonationService();
     private final NotificationService notificationService = new NotificationService();
+    private final SpoilageRiskEngine spoilageEngine = new SpoilageRiskEngine();
 
     @FXML
     public void initialize() {
@@ -300,14 +303,28 @@ public class DonorDashboardController {
         impactMealsLabel.setText(servings + " meals rescued");
         impactCo2Label.setText(String.format("~%.1f kg CO2 saved from landfill", servings * 2.5));
 
-        int hrs = hoursValidCombo.getValue() != null ? hoursValidCombo.getValue() : 4;
-        previewExpiryPill.setText("Valid for " + hrs + " hrs");
+        String foodNameVal = (name == null || name.isBlank()) ? "General Meal" : name.trim();
+        FoodType effectiveFt = chipBakery.isSelected() ? FoodType.VEG : ft;
+        String effectiveDishName = chipBakery.isSelected() ? (foodNameVal + " bakery snack") : foodNameVal;
+        double plat = parseDoubleSafe(latField.getText(), 12.9756);
+        double plng = parseDoubleSafe(lngField.getText(), 77.6066);
+        CompletableFuture.supplyAsync(() -> spoilageEngine.predictShelfLife(effectiveDishName, effectiveFt, plat, plng))
+                .thenAccept(pred -> javafx.application.Platform.runLater(() -> {
+                    long h = pred.safeMinutes() / 60;
+                    long m = pred.safeMinutes() % 60;
+                    previewExpiryPill.setText(String.format("Safe ~%dh %02dm @ %.1f°C", h, m, pred.ambientTempC()));
+                }));
 
         String win = pickupWindowField.getText();
         previewWindowLabel.setText((win == null || win.isBlank()) ? "Not set yet" : win.trim());
 
         String addr = pickupAddressField.getText();
         previewAddressLabel.setText((addr == null || addr.isBlank()) ? "Enter pickup address..." : addr.trim());
+    }
+
+    private double parseDoubleSafe(String s, double def) {
+        try { return (s == null || s.isBlank()) ? def : Double.parseDouble(s.trim()); }
+        catch (NumberFormatException e) { return def; }
     }
 
     @FXML public void selectFoodChipVeg() { foodTypeChoice.setValue(FoodType.VEG); refreshChipStyles(chipVeg); updatePreview(); }
