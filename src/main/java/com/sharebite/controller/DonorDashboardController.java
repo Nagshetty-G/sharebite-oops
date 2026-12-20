@@ -13,6 +13,7 @@ import com.sharebite.ui.NotificationCellHelper;
 import com.sharebite.ui.SceneNavigator;
 import com.sharebite.ui.ToastHelper;
 import com.sharebite.util.CsvUtil;
+import com.sharebite.util.GeocodingUtil;
 import com.sharebite.util.SessionManager;
 import com.sharebite.util.ValidationUtil;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -262,7 +263,22 @@ public class DonorDashboardController {
         hoursValidCombo.valueProperty().addListener((obs, o, n) -> updatePreview());
         pickupWindowField.textProperty().addListener((obs, o, n) -> updatePreview());
         pickupAddressField.textProperty().addListener((obs, o, n) -> updatePreview());
+        pickupAddressField.focusedProperty().addListener((obs, oldF, newF) -> {
+            if (!newF) autoResolvePickupCoords();
+        });
+        pickupAddressField.setOnAction(e -> autoResolvePickupCoords());
         updatePreview();
+    }
+
+    private void autoResolvePickupCoords() {
+        String addr = pickupAddressField.getText();
+        if (addr == null || addr.trim().length() < 3) return;
+        GeocodingUtil.geocodeAsync(addr).thenAccept(opt -> opt.ifPresent(loc ->
+                javafx.application.Platform.runLater(() -> {
+                    latField.setText(String.format("%.4f", loc.getLatitude()));
+                    lngField.setText(String.format("%.4f", loc.getLongitude()));
+                    updatePreview();
+                })));
     }
 
     private void refreshChipStyles(ToggleButton active) {

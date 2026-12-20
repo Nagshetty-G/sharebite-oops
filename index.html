@@ -238,7 +238,10 @@
             <label data-i18n="lblWindow">Pickup Window</label>
             <input id="dWin" class="input" value="7:00 PM - 9:00 PM" oninput="updateDonorPreview()" />
             <label data-i18n="lblAddress">Pickup Address</label>
-            <input id="dAddr" class="input" value="MG Road, Bengaluru" oninput="updateDonorPreview()" />
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+              <input id="dAddr" class="input" style="margin:0; flex:1;" value="MG Road, Bengaluru" oninput="updateDonorPreview()" onblur="resolvePlaceName('donor')" onkeydown="if(event.key==='Enter') resolvePlaceName('donor')" />
+              <button type="button" class="chip" data-i18n="findAreaBtn" onclick="resolvePlaceName('donor')">🔍 Find GPS</button>
+            </div>
             <label data-i18n="lblDonorPhone">Your Phone (for Delivery Appreciation SMS)</label>
             <input id="dPhone" class="input" placeholder="+919876543210" />
             <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
@@ -317,6 +320,8 @@
           </select>
           <input id="rCap" type="number" min="10" max="500" class="input" style="max-width:105px; margin:0;" value="80" title="Shelter Capacity" onchange="updateReceiverProfile()" />
           <button type="button" class="chip" data-i18n="detectGps" onclick="detectUserGps('receiver')">📍 Detect My GPS</button>
+          <input id="rAddr" class="input" style="max-width:210px; margin:0;" placeholder="Area (e.g. Indiranagar, Bengaluru)" onblur="resolvePlaceName('receiver')" onkeydown="if(event.key==='Enter') resolvePlaceName('receiver')" />
+          <button type="button" class="chip" data-i18n="findAreaBtn" onclick="resolvePlaceName('receiver')">🔍 Find GPS</button>
           <input id="rLat" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="12.9784" placeholder="Lat" oninput="onManualGpsChange('receiver')" />
           <input id="rLng" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="77.6408" placeholder="Lng" oninput="onManualGpsChange('receiver')" />
           <span id="rGpsLabel" style="font-size:12px; color:var(--muted);">GPS: 12.9784, 77.6408</span>
@@ -570,7 +575,7 @@
         stCancelled: 'Cancelled', delivDelayWarn: '⚠ Delay Warning: under 30 min safe life left!', delivAutoCancelled: '⛔ Auto-Cancelled: under 25 min safe life left!',
         recCancelNotice: 'Food Cancelled (Safety Alert): Your claimed food could not be delivered within the safe shelf-life window (< 25 min left).',
         meal48: 'Last meal: 48h+ ago', meal24: 'Last meal: 24h ago', meal12: 'Last meal: 12h ago', meal6: 'Last meal: 6h ago', meal0: 'Last meal: Just ate (0h)',
-        changeDropBtn: '📍 Change Drop Location', applyLocBtn: 'Update Drop', fairCapLbl: 'Fair-Share Cap: max', splitAcrossLbl: 'Split across', prioWaitLbl: 'Priority Window', prioLockedMsg: 'Hunger-First Priority Window active for shelters waiting 18+ hours!'
+        changeDropBtn: '📍 Change Drop Location', applyLocBtn: 'Update Drop', fairCapLbl: 'Fair-Share Cap: max', splitAcrossLbl: 'Split across', prioWaitLbl: 'Priority Window', prioLockedMsg: 'Hunger-First Priority Window active for shelters waiting 18+ hours!', findAreaBtn: '🔍 Find GPS'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -626,7 +631,7 @@
         stCancelled: 'रद्द', delivDelayWarn: '⚠ देरी चेतावनी: 30 मिनट से कम सुरक्षित समय बचा है!', delivAutoCancelled: '⛔ स्वतः रद्द: 25 मिनट से कम सुरक्षित समय बचा!',
         recCancelNotice: 'भोजन रद्द (सुरक्षा चेतावनी): आपका क्लेम किया गया भोजन सुरक्षित समय (< 25 मिनट शेष) में डिलीवर नहीं हो सका, इसलिए स्वतः रद्द कर दिया गया।',
         meal48: 'पिछला भोजन: 48+ घंटे पहले', meal24: 'पिछला भोजन: 24 घंटे पहले', meal12: 'पिछला भोजन: 12 घंटे पहले', meal6: 'पिछला भोजन: 6 घंटे पहले', meal0: 'पिछला भोजन: अभी खाया (0h)',
-        changeDropBtn: '📍 ड्रॉप स्थान बदलें', applyLocBtn: 'स्थान अपडेट करें', fairCapLbl: 'निष्पक्ष सीमा: अधिकतम', splitAcrossLbl: 'साझा वितरण', prioWaitLbl: 'प्राथमिकता समय', prioLockedMsg: '18+ घंटे से प्रतीक्षारत आश्रयों के लिए प्राथमिकता अवधि सक्रिय है!'
+        changeDropBtn: '📍 ड्रॉप स्थान बदलें', applyLocBtn: 'स्थान अपडेट करें', fairCapLbl: 'निष्पक्ष सीमा: अधिकतम', splitAcrossLbl: 'साझा वितरण', prioWaitLbl: 'प्राथमिकता समय', prioLockedMsg: '18+ घंटे से प्रतीक्षारत आश्रयों के लिए प्राथमिकता अवधि सक्रिय है!', findAreaBtn: '🔍 स्थान खोजें'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -674,7 +679,7 @@
         stCancelled: 'ರದ್ದುಗೊಂಡಿದೆ', delivDelayWarn: '⚠ ವಿಳಂಬ ಎಚ್ಚರಿಕೆ: 30 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಸುರಕ್ಷಿತ ಅವಧಿ!', delivAutoCancelled: '⛔ ಸ್ವಯಂ-ರದ್ದು: 25 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಸುರಕ್ಷಿತ ಅವಧಿ!',
         recCancelNotice: 'ಆಹಾರ ರದ್ದುಗೊಂಡಿದೆ (ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ): ಸುರಕ್ಷಿತ ಅವಧಿಯೊಳಗೆ (< 25 ನಿಮಿಷ ಬಾಕಿ) ತಲುಪಿಸಲು ಸಾಧ್ಯವಾಗದ ಕಾರಣ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.',
         meal48: 'ಕೊನೆಯ ಊಟ: 48+ ಗಂಟೆ ಹಿಂದೆ', meal24: 'ಕೊನೆಯ ಊಟ: 24 ಗಂಟೆ ಹಿಂದೆ', meal12: 'ಕೊನೆಯ ಊಟ: 12 ಗಂಟೆ ಹಿಂದೆ', meal6: 'ಕೊನೆಯ ಊಟ: 6 ಗಂಟೆ ಹಿಂದೆ', meal0: 'ಕೊನೆಯ ಊಟ: ಈಗಷ್ಟೇ (0h)',
-        changeDropBtn: '📍 ಡ್ರಾಪ್ ಸ್ಥಳ ಬದಲಿಸಿ', applyLocBtn: 'ಸ್ಥಳ ನವೀಕರಿಸಿ', fairCapLbl: 'ನ್ಯಾಯಯುತ ಮಿತಿ: ಗರಿಷ್ಠ', splitAcrossLbl: 'ಹಂಚಿಕೆ', prioWaitLbl: 'ಆದ್ಯತಾ ಅವಧಿ', prioLockedMsg: '18+ ಗಂಟೆ ಕಾಯುತ್ತಿರುವ ಆಶ್ರಯಗಳಿಗೆ ಆದ್ಯತಾ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ!'
+        changeDropBtn: '📍 ಡ್ರಾಪ್ ಸ್ಥಳ ಬದಲಿಸಿ', applyLocBtn: 'ಸ್ಥಳ ನವೀಕರಿಸಿ', fairCapLbl: 'ನ್ಯಾಯಯುತ ಮಿತಿ: ಗರಿಷ್ಠ', splitAcrossLbl: 'ಹಂಚಿಕೆ', prioWaitLbl: 'ಆದ್ಯತಾ ಅವಧಿ', prioLockedMsg: '18+ ಗಂಟೆ ಕಾಯುತ್ತಿರುವ ಆಶ್ರಯಗಳಿಗೆ ಆದ್ಯತಾ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ!', findAreaBtn: '🔍 ಸ್ಥಳ ಹುಡುಕಿ'
       },
       te: {
         darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
@@ -722,7 +727,7 @@
         stCancelled: 'రద్దు చేయబడింది', delivDelayWarn: '⚠ ఆలస్యం హెచ్చరిక: 30 నిమిషాల కంటే తక్కువ సమయం ఉంది!', delivAutoCancelled: '⛔ ఆటో-రద్దు: 25 నిమిషాల కంటే తక్కువ సురಕ್ಷಿತ సమయం!',
         recCancelNotice: 'ఆహారం రద్దు (భద్రతా హెచ్చరిక): సురక్షిత సమయంలోపు (< 25 నిమిషాలు మిగిలి) డెలివరీ కానందున రద్దు చేయబడింది.',
         meal48: 'చివరి భోజనం: 48+ గం. క్రితం', meal24: 'చివరి భోజనం: 24 గం. క్రితం', meal12: 'చివరి భోజనం: 12 గం. క్రితం', meal6: 'చివరి భోజనం: 6 గం. క్రితం', meal0: 'చివరి భోజనం: ఇప్పుడే (0h)',
-        changeDropBtn: '📍 డ్రాప్ స్థలం మార్చండి', applyLocBtn: 'స్థలం అప్‌డేట్', fairCapLbl: 'సమాన వాటా గరిష్టం:', splitAcrossLbl: 'పంపిణీ', prioWaitLbl: 'ప్రాధాన్యత సమయం', prioLockedMsg: '18+ గంటలుగా వేచి ఉన్న ఆశ్రయాలకు ప్రాధాన్యత సమయం అమల్లో ఉంది!'
+        changeDropBtn: '📍 డ్రాప్ స్థలం మార్చండి', applyLocBtn: 'స్థలం అప్‌డేట్', fairCapLbl: 'సమాన వాటా గరిష్టం:', splitAcrossLbl: 'పంపిణీ', prioWaitLbl: 'ప్రాధాన్యత సమయం', prioLockedMsg: '18+ గంటలుగా వేచి ఉన్న ఆశ్రయాలకు ప్రాధాన్యత సమయం అమల్లో ఉంది!', findAreaBtn: '🔍 స్థలం కనుగొనండి'
       },
       ta: {
         darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
@@ -770,7 +775,7 @@
         stCancelled: 'ரத்து செய்யப்பட்டது', delivDelayWarn: '⚠ தாமத எச்சரிக்கை: 30 நிமிடத்திற்குள் பாதுகாப்பு நேரம்!', delivAutoCancelled: '⛔ தானாக ரத்து: 25 நிமிடத்திற்குள் பாதுகாப்பு நேரம்!',
         recCancelNotice: 'உணவு ரத்து (பாதுகாப்பு எச்சரிக்கை): பாதுகாப்பான நேரத்திற்குள் (< 25 நிமிடம் மீதம்) வழங்க முடியாததால் தானாக ரத்து செய்யப்பட்டது.',
         meal48: 'கடைசி உணவு: 48+ மணி முன்', meal24: 'கடைசி உணவு: 24 மணி முன்', meal12: 'கடைசி உணவு: 12 மணி முன்', meal6: 'கடைசி உணவு: 6 மணி முன்', meal0: 'கடைசி உணவு: இப்போது (0h)',
-        changeDropBtn: '📍 இறக்கும் இடத்தை மாற்று', applyLocBtn: 'இடம் புதுப்பி', fairCapLbl: 'நியாயமான வரம்பு: அதிகபட்சம்', splitAcrossLbl: 'பகிர்வு', prioWaitLbl: 'முன்னுரிமை நேரம்', prioLockedMsg: '18+ மணி நேரம் காத்திருக்கும் இல்லங்களுக்கு முன்னுரிமை நேரம்!'
+        changeDropBtn: '📍 இறக்கும் இடத்தை மாற்று', applyLocBtn: 'இடம் புதுப்பி', fairCapLbl: 'நியாயமான வரம்பு: அதிகபட்சம்', splitAcrossLbl: 'பகிர்வு', prioWaitLbl: 'முன்னுரிமை நேரம்', prioLockedMsg: '18+ மணி நேரம் காத்திருக்கும் இல்லங்களுக்கு முன்னுரிமை நேரம்!', findAreaBtn: '🔍 இடம் தேடு'
       },
       mr: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
@@ -818,7 +823,7 @@
         stCancelled: 'रद्द केले', delivDelayWarn: '⚠ विलंब इशारा: 30 मिनिटांपेक्षा कमी सुरक्षित वेळ शिल्लक!', delivAutoCancelled: '⛔ स्वयंचलित रद्द: 25 मिनिटांपेक्षा कमी सुरक्षित वेळ!',
         recCancelNotice: 'अन्न रद्द (सुरक्षा इशारा): सुरक्षित कालावधीत (< 25 मिनिटे शिल्लक) पोहोचवता न आल्यामुळे अन्न रद्द करण्यात आले.',
         meal48: 'शेवटचे जेवण: 48+ तास आधी', meal24: 'शेवटचे जेवण: 24 तास आधी', meal12: 'शेवटचे जेवण: 12 तास आधी', meal6: 'शेवटचे जेवण: 6 तास आधी', meal0: 'शेवटचे जेवण: आत्ताच (0h)',
-        changeDropBtn: '📍 ड्रॉप ठिकाण बदला', applyLocBtn: 'ठिकाण अपडेट करा', fairCapLbl: 'योग्य मर्यादा: कमाल', splitAcrossLbl: 'विभागणी', prioWaitLbl: 'प्राधान्य वेळ', prioLockedMsg: '18+ तासांपासून प्रतीक्षा करणाऱ्या आश्रमांसाठी प्राधान्य वेळ सुरू आहे!'
+        changeDropBtn: '📍 ड्रॉप ठिकाण बदला', applyLocBtn: 'ठिकाण अपडेट करा', fairCapLbl: 'योग्य मर्यादा: कमाल', splitAcrossLbl: 'विभागणी', prioWaitLbl: 'प्राधान्य वेळ', prioLockedMsg: '18+ तासांपासून प्रतीक्षा करणाऱ्या आश्रमांसाठी प्राधान्य वेळ सुरू आहे!', findAreaBtn: '🔍 ठिकाण शोधा'
       }
     };
 
@@ -1237,19 +1242,54 @@
       }, () => toast('Please allow Location permission in browser'));
     }
 
+    const PLACE_FALLBACK = {
+      'indiranagar': [12.9784, 77.6408], 'mg road': [12.9756, 77.6066], 'koramangala': [12.9352, 77.6245],
+      'palace grounds': [13.0031, 77.5920], 'jayanagar': [12.9308, 77.5838], 'whitefield': [12.9698, 77.7500],
+      'bengaluru': [12.9716, 77.5946], 'bangalore': [12.9716, 77.5946], 'mysuru': [12.2958, 76.6394],
+      'mysore': [12.2958, 76.6394], 'shivamogga': [13.9299, 75.5681], 'shimoga': [13.9299, 75.5681],
+      'chennai': [13.0827, 80.2707], 'hyderabad': [17.3850, 78.4867], 'mumbai': [19.0760, 72.8777],
+      'delhi': [28.6139, 77.2090]
+    };
+
     async function geocodeAddressCoords(addr) {
-      if (!addr || addr.trim().length < 4) return null;
+      if (!addr || addr.trim().length < 3) return null;
+      const q = addr.trim();
       try {
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 2200);
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(addr.trim())}`, { signal: ctrl.signal });
+        const tid = setTimeout(() => ctrl.abort(), 2500);
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
         clearTimeout(tid);
         if (res.ok) {
           const arr = await res.json();
-          if (arr && arr[0]) return [Number(arr[0].lat), Number(arr[0].lon)];
+          if (arr && arr[0]) return [Number(Number(arr[0].lat).toFixed(6)), Number(Number(arr[0].lon).toFixed(6))];
         }
       } catch (_) {}
+      const low = q.toLowerCase();
+      for (const [k, coords] of Object.entries(PLACE_FALLBACK)) {
+        if (low.includes(k)) return coords;
+      }
       return null;
+    }
+
+    async function resolvePlaceName(who) {
+      const addr = document.getElementById(who === 'donor' ? 'dAddr' : 'rAddr')?.value.trim();
+      if (!addr || addr.length < 3) return;
+      const geo = await geocodeAddressCoords(addr);
+      if (!geo) return toast('Could not find that place — try adding city name');
+      if (who === 'donor') {
+        donorGps = geo; donorGpsManual = true;
+        if (document.getElementById('dLat')) document.getElementById('dLat').value = geo[0];
+        if (document.getElementById('dLng')) document.getElementById('dLng').value = geo[1];
+        document.getElementById('dGpsLabel').textContent = `GPS: ${geo[0]}, ${geo[1]}`;
+        updateDonorPreview();
+      } else {
+        receiverGps = geo;
+        if (document.getElementById('rLat')) document.getElementById('rLat').value = geo[0];
+        if (document.getElementById('rLng')) document.getElementById('rLng').value = geo[1];
+        document.getElementById('rGpsLabel').textContent = `GPS: ${geo[0]}, ${geo[1]}`;
+        renderReceiver(true);
+      }
+      toast(tr('toastGpsOk'));
     }
 
     function isValidPhone(p) {

@@ -17,6 +17,7 @@ import com.sharebite.ui.SceneNavigator;
 import com.sharebite.ui.ToastHelper;
 import com.sharebite.ui.animation.AnimationHelper;
 import com.sharebite.util.DistanceUtil;
+import com.sharebite.util.GeocodingUtil;
 import com.sharebite.util.SessionManager;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -50,6 +51,7 @@ public class ReceiverDashboardController {
     @FXML private TextField minServingsField;
     @FXML private ComboBox<String> lastMealHoursCombo;
     @FXML private TextField capacityField;
+    @FXML private TextField recAddrField;
     @FXML private TextField recLatField;
     @FXML private TextField recLngField;
     @FXML private FlowPane availableCardsContainer;
@@ -99,6 +101,12 @@ public class ReceiverDashboardController {
         if (recLngField != null && receiverOrigin != null) {
             recLngField.setText(String.format("%.4f", receiverOrigin.getLongitude()));
             recLngField.setOnAction(e -> handleFilter());
+        }
+        if (recAddrField != null) {
+            recAddrField.setOnAction(e -> resolveReceiverAddress(recAddrField.getText()));
+            recAddrField.focusedProperty().addListener((obs, oldF, newF) -> {
+                if (!newF) resolveReceiverAddress(recAddrField.getText());
+            });
         }
         foodTypeFilter.getItems().setAll("ALL", "VEG", "NON_VEG", "VEGAN");
         foodTypeFilter.setValue("ALL");
@@ -185,6 +193,17 @@ public class ReceiverDashboardController {
                 }
             }
         });
+    }
+
+    private void resolveReceiverAddress(String addr) {
+        if (addr == null || addr.trim().length() < 3) return;
+        GeocodingUtil.geocodeAsync(addr).thenAccept(opt -> opt.ifPresent(loc ->
+                javafx.application.Platform.runLater(() -> {
+                    receiverOrigin = loc;
+                    if (recLatField != null) recLatField.setText(String.format("%.4f", loc.getLatitude()));
+                    if (recLngField != null) recLngField.setText(String.format("%.4f", loc.getLongitude()));
+                    handleFilter();
+                })));
     }
 
     private void applyShelterHungerProfile() {
@@ -360,27 +379,20 @@ public class ReceiverDashboardController {
             card.setUserData(d);
             card.getChildren().addAll(top, title, pills, splitBar, ledgerLbl, spoilagePill, agePill, expiryPill, donor, addr, claimRow);
 
-            // If Unsafe Transit due to distance, provide inline Re-Edit Location box so receiver can choose a nearer drop point
+            // If Unsafe Transit due to distance, provide inline Re-Edit Location box (place name or Lat/Lng)
             if (!spoilage.isSafeToClaim()) {
-                TextField newLat = new TextField(String.format("%.4f", d.getLocation() != null ? d.getLocation().getLatitude() : 12.9756));
-                newLat.setPromptText("Lat");
-                newLat.setPrefWidth(78);
-                TextField newLng = new TextField(String.format("%.4f", d.getLocation() != null ? d.getLocation().getLongitude() : 77.6066));
-                newLng.setPromptText("Lng");
-                newLng.setPrefWidth(78);
+                TextField newAddr = new TextField();
+                newAddr.setPromptText("Nearer area (e.g. Indiranagar)");
+                HBox.setHgrow(newAddr, Priority.ALWAYS);
                 Button moveLocBtn = new Button("Set Nearer Drop");
                 moveLocBtn.getStyleClass().add("btn-outline");
                 moveLocBtn.setOnAction(ev -> {
-                    double la = parseDoubleOr(newLat.getText(), receiverOrigin.getLatitude());
-                    double lo = parseDoubleOr(newLng.getText(), receiverOrigin.getLongitude());
-                    if (la >= -90 && la <= 90 && lo >= -180 && lo <= 180) {
-                        receiverOrigin = new GeoLocation(la, lo);
-                        if (recLatField != null) recLatField.setText(String.format("%.4f", la));
-                        if (recLngField != null) recLngField.setText(String.format("%.4f", lo));
-                        handleFilter();
+                    if (newAddr.getText() != null && !newAddr.getText().isBlank()) {
+                        resolveReceiverAddress(newAddr.getText());
                     }
                 });
-                HBox relocBox = new HBox(6, newLat, newLng, moveLocBtn);
+                newAddr.setOnAction(ev -> moveLocBtn.fire());
+                HBox relocBox = new HBox(6, newAddr, moveLocBtn);
                 relocBox.setAlignment(Pos.CENTER_LEFT);
                 card.getChildren().add(relocBox);
             }

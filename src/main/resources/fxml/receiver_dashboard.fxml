@@ -34,6 +34,7 @@
                         <TextField fx:id="minServingsField" promptText="Min qty" prefWidth="80"/>
                         <ComboBox fx:id="lastMealHoursCombo" prefWidth="155"/>
                         <TextField fx:id="capacityField" promptText="Capacity" prefWidth="80"/>
+                        <TextField fx:id="recAddrField" promptText="Your Area (e.g. Indiranagar)" prefWidth="165"/>
                         <TextField fx:id="recLatField" promptText="Lat" prefWidth="85"/>
                         <TextField fx:id="recLngField" promptText="Lng" prefWidth="85"/>
                         <Button text="Apply Filters" onAction="#handleFilter" styleClass="btn-primary" minWidth="-Infinity"/>
