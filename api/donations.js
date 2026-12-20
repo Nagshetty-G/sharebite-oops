@@ -33,7 +33,22 @@ export default async function handler(req, res) {
         SELECT d.*, COALESCE(d.remaining_servings, CASE WHEN d.status = 'Posted' THEN d.qty ELSE 0 END) AS remaining_servings
         FROM web_donations d
         ORDER BY d.id DESC`;
-      return res.status(200).json(rows);
+      const claims = await sql`
+        SELECT donation_id, receiver_name, servings_claimed
+        FROM web_donation_claims
+        ORDER BY claimed_at ASC`;
+      const claimsMap = {};
+      for (const c of claims) {
+        if (!claimsMap[c.donation_id]) claimsMap[c.donation_id] = [];
+        claimsMap[c.donation_id].push({ receiver_name: c.receiver_name, servings_claimed: Number(c.servings_claimed) });
+      }
+      const enriched = rows.map(r => {
+        const list = claimsMap[r.id] || [];
+        const claimedSum = list.reduce((s, x) => s + x.servings_claimed, 0);
+        const rem = Number(r.remaining_servings);
+        return { ...r, claims: list, original_qty: r.status === 'Posted' ? rem + claimedSum : Number(r.qty) };
+      });
+      return res.status(200).json(enriched);
     }
     if (req.method === 'POST') {
       const { donorName, donorPhone, donorLat, donorLng, name, type, qty, win, addr, dist } = req.body;

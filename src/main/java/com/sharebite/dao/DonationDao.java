@@ -321,4 +321,19 @@ public class DonationDao implements CrudDao<FoodDonation, Integer> {
         if (created != null) d.setCreatedAt(created.toLocalDateTime());
         return d;
     }
+
+    public List<String> findClaimsSummary(int donationId) {
+        String sql = "SELECT u.full_name, dc.claimed_servings FROM donation_claims dc JOIN users u ON u.id = dc.receiver_id WHERE dc.donation_id = ? ORDER BY dc.claimed_at ASC";
+        List<String> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, donationId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(rs.getString("full_name") + ": " + rs.getInt("claimed_servings"));
+                }
+            }
+        } catch (SQLException ignored) {}
+        return list;
+    }
 }

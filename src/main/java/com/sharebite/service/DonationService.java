@@ -88,6 +88,28 @@ public class DonationService {
                 receiver != null ? receiver.getLastMealReceivedAt() : null, LocalDateTime.now());
     }
 
+    public int getFairShareCap(FoodDonation d, com.sharebite.model.Receiver receiver) {
+        int cap = receiver != null ? receiver.getCapacityServings() : 80;
+        return fairnessService.computeFairShareCap(d.getQuantityServings(), d.getRemainingServings(), cap);
+    }
+
+    public long getPriorityWindowRemainingSeconds(FoodDonation d, com.sharebite.model.Receiver receiver) {
+        long hrs = (receiver != null && receiver.getLastMealReceivedAt() != null)
+                ? Math.max(0L, java.time.Duration.between(receiver.getLastMealReceivedAt(), LocalDateTime.now()).toHours())
+                : 72L;
+        return fairnessService.getPriorityWindowRemainingSeconds(d, hrs, LocalDateTime.now());
+    }
+
+    public List<String> getClaimsLedger(int donationId) {
+        if (SessionManager.getInstance().isDemoMode()) {
+            return DemoDataStore.getTasks().stream()
+                    .filter(t -> t.getDonationId() == donationId)
+                    .map(t -> (t.getDropAddress() != null ? t.getDropAddress() : "Shelter") + ": " + t.getQuantityServings())
+                    .toList();
+        }
+        return donationDao.findClaimsSummary(donationId);
+    }
+
     // --- Method Overloading Demo (3 overloads of searchDonations) ---
 
     public List<FoodDonation> searchDonations(String keyword) {
@@ -140,7 +162,21 @@ public class DonationService {
             if (target.getStatus() != DonationStatus.POSTED || remaining <= 0) {
                 throw new DonationAlreadyClaimedException("This donation was already fully claimed.");
             }
-            int claimQty = (requestedServings <= 0) ? remaining : Math.min(requestedServings, remaining);
+            com.sharebite.model.Receiver rec = DemoDataStore.getUsers().stream()
+                    .filter(u -> u.getId() == receiverId && u instanceof com.sharebite.model.Receiver)
+                    .map(u -> (com.sharebite.model.Receiver) u)
+                    .findFirst().orElse(null);
+            long lockSec = getPriorityWindowRemainingSeconds(target, rec);
+            if (lockSec > 0) {
+                throw new DonationAlreadyClaimedException("Hunger-First Priority Window active ("
+                        + (lockSec / 60 + 1) + "m left) for shelters waiting 18+ hours.");
+            }
+            int fairCap = getFairShareCap(target, rec);
+            int claimQty = (requestedServings <= 0) ? Math.min(remaining, fairCap) : Math.min(requestedServings, remaining);
+            if (requestedServings > fairCap && target.getQuantityServings() >= 100) {
+                throw new DonationAlreadyClaimedException("Fair-Share Cap: max " + fairCap
+                        + " servings per shelter on large drops so others can share.");
+            }
             int newRem = remaining - claimQty;
             target.setRemainingServings(newRem);
             if (newRem == 0) target.setStatus(DonationStatus.CLAIMED);

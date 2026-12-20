@@ -102,8 +102,14 @@ class SpoilageAndFairnessTest {
         assertEquals(originalRem - 80, wedding.getRemainingServings());
         assertEquals(DonationStatus.POSTED, wedding.getStatus());
 
-        // Claim remaining batch
-        service.claimBatch(wedding.getId(), 5, wedding.getRemainingServings(), new GeoLocation(12.9352, 77.6245));
+        // Shelter #2 (capacity 80) claims its fair-share cap of 80; Shelter #1 claims remaining 40
+        service.claimBatch(wedding.getId(), 5, 80, new GeoLocation(12.9352, 77.6245));
+        assertEquals(originalRem - 160, wedding.getRemainingServings());
+        assertEquals(DonationStatus.POSTED, wedding.getStatus());
+
+        // Simulate priority window having elapsed for third/follow-up claim
+        wedding.setCreatedAt(LocalDateTime.now().minusMinutes(15));
+        service.claimBatch(wedding.getId(), 4, wedding.getRemainingServings(), new GeoLocation(12.9784, 77.6408));
         assertEquals(0, wedding.getRemainingServings());
         assertEquals(DonationStatus.CLAIMED, wedding.getStatus());
     }
@@ -169,5 +175,25 @@ class SpoilageAndFairnessTest {
         assertTrue(receiverNotes.stream().anyMatch(n ->
                 n.getMessage().contains("Maggi Noodles") && n.getMessage().contains("automatically cancelled")),
                 "Receiver must receive notification explaining why claimed food was cancelled");
+    }
+
+    @Test
+    void fairnessCapPriorityWindowAndBreakdownWorkTogether() {
+        FairnessMatchingService fms = new FairnessMatchingService();
+        FoodDonation megaDrop = new FoodDonation();
+        megaDrop.setQuantityServings(200);
+        megaDrop.setRemainingServings(200);
+        megaDrop.setCreatedAt(LocalDateTime.now().minusMinutes(2)); // inside 10-min priority window
+        megaDrop.setLocation(new GeoLocation(12.9756, 77.6066));
+
+        Receiver bigRecentlyFed = new Receiver();
+        bigRecentlyFed.setCapacityServings(250);
+        bigRecentlyFed.setLocation(new GeoLocation(12.9760, 77.6070));
+
+        var score = fms.scoreMatch(megaDrop, bigRecentlyFed, LocalDateTime.now().minusHours(2), LocalDateTime.now());
+        assertTrue(score.normalizedScore100() > 0 && score.hoursSinceLastMeal() == 2);
+        assertEquals(120, fms.computeFairShareCap(200, 200, 250)); // 60% cap on 200-serving mega-drop
+        assertTrue(fms.getPriorityWindowRemainingSeconds(megaDrop, 2, LocalDateTime.now()) > 0);
+        assertEquals(0L, fms.getPriorityWindowRemainingSeconds(megaDrop, 24, LocalDateTime.now()));
     }
 }

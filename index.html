@@ -307,7 +307,15 @@
             <option value="Non-Vegetarian" data-i18n="nonVeg">Non-Vegetarian</option>
             <option value="Vegan" data-i18n="vegan">Vegan</option>
           </select>
-          <input id="rPhone" class="input" style="max-width:220px; margin:0;" placeholder="Receiver Phone (+91... for SMS)" />
+          <input id="rPhone" class="input" style="max-width:205px; margin:0;" placeholder="Receiver Phone (+91... for SMS)" />
+          <select id="rLastMeal" class="input" style="max-width:190px; margin:0;" onchange="updateReceiverProfile()">
+            <option value="48" data-i18n="meal48">Last meal: 48h+ ago</option>
+            <option value="24" selected data-i18n="meal24">Last meal: 24h ago</option>
+            <option value="12" data-i18n="meal12">Last meal: 12h ago</option>
+            <option value="6" data-i18n="meal6">Last meal: 6h ago</option>
+            <option value="0" data-i18n="meal0">Last meal: Just ate (0h)</option>
+          </select>
+          <input id="rCap" type="number" min="10" max="500" class="input" style="max-width:105px; margin:0;" value="80" title="Shelter Capacity" onchange="updateReceiverProfile()" />
           <button type="button" class="chip" data-i18n="detectGps" onclick="detectUserGps('receiver')">📍 Detect My GPS</button>
           <input id="rLat" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="12.9784" placeholder="Lat" oninput="onManualGpsChange('receiver')" />
           <input id="rLng" type="number" step="0.0001" class="input" style="max-width:125px; margin:0;" value="77.6408" placeholder="Lng" oninput="onManualGpsChange('receiver')" />
@@ -560,7 +568,9 @@
         errInvalidQty: 'Enter a valid servings amount between 1 and remaining.',
         donatedLbl: 'Donated', agoLbl: 'ago', liveLbl: 'Live', safeForLbl: 'Safe for', atTempLbl: 'at', autoSafeLbl: 'Predicted safe shelf life', rideWord: 'ride',
         stCancelled: 'Cancelled', delivDelayWarn: '⚠ Delay Warning: under 30 min safe life left!', delivAutoCancelled: '⛔ Auto-Cancelled: under 25 min safe life left!',
-        recCancelNotice: 'Food Cancelled (Safety Alert): Your claimed food could not be delivered within the safe shelf-life window (< 25 min left).'
+        recCancelNotice: 'Food Cancelled (Safety Alert): Your claimed food could not be delivered within the safe shelf-life window (< 25 min left).',
+        meal48: 'Last meal: 48h+ ago', meal24: 'Last meal: 24h ago', meal12: 'Last meal: 12h ago', meal6: 'Last meal: 6h ago', meal0: 'Last meal: Just ate (0h)',
+        changeDropBtn: '📍 Change Drop Location', applyLocBtn: 'Update Drop', fairCapLbl: 'Fair-Share Cap: max', splitAcrossLbl: 'Split across', prioWaitLbl: 'Priority Window', prioLockedMsg: 'Hunger-First Priority Window active for shelters waiting 18+ hours!'
       },
       hi: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'भोजन बचाएँ • आशा जगाएँ', roleTitle: 'अपनी भूमिका चुनें', tagline: 'कोई भोजन बर्बाद न हो, कोई भूखा न रहे',
@@ -614,7 +624,9 @@
         errInvalidQty: 'कृपया 1 और शेष मात्रा के बीच सही संख्या दर्ज करें।',
         donatedLbl: 'दान किया गया', agoLbl: 'पहले', liveLbl: 'लाइव', safeForLbl: 'सुरक्षित अवधि:', atTempLbl: 'पर', autoSafeLbl: 'ताज़ा रहने का अनुमानित समय', rideWord: 'यात्रा',
         stCancelled: 'रद्द', delivDelayWarn: '⚠ देरी चेतावनी: 30 मिनट से कम सुरक्षित समय बचा है!', delivAutoCancelled: '⛔ स्वतः रद्द: 25 मिनट से कम सुरक्षित समय बचा!',
-        recCancelNotice: 'भोजन रद्द (सुरक्षा चेतावनी): आपका क्लेम किया गया भोजन सुरक्षित समय (< 25 मिनट शेष) में डिलीवर नहीं हो सका, इसलिए स्वतः रद्द कर दिया गया।'
+        recCancelNotice: 'भोजन रद्द (सुरक्षा चेतावनी): आपका क्लेम किया गया भोजन सुरक्षित समय (< 25 मिनट शेष) में डिलीवर नहीं हो सका, इसलिए स्वतः रद्द कर दिया गया।',
+        meal48: 'पिछला भोजन: 48+ घंटे पहले', meal24: 'पिछला भोजन: 24 घंटे पहले', meal12: 'पिछला भोजन: 12 घंटे पहले', meal6: 'पिछला भोजन: 6 घंटे पहले', meal0: 'पिछला भोजन: अभी खाया (0h)',
+        changeDropBtn: '📍 ड्रॉप स्थान बदलें', applyLocBtn: 'स्थान अपडेट करें', fairCapLbl: 'निष्पक्ष सीमा: अधिकतम', splitAcrossLbl: 'साझा वितरण', prioWaitLbl: 'प्राथमिकता समय', prioLockedMsg: '18+ घंटे से प्रतीक्षारत आश्रयों के लिए प्राथमिकता अवधि सक्रिय है!'
       },
       kn: {
         darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್', logout: 'ಲಾಗೌಟ್', heroBadge: 'ಆಹಾರ ಉಳಿಸಿ • ಭರವಸೆ ನೀಡಿ', roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', tagline: 'ಆಹಾರ ವ್ಯರ್ಥವಾಗದಿರಲಿ, ಯಾರೂ ಹಸಿವಿನಿಂದ ಇರದಿರಲಿ',
@@ -660,7 +672,9 @@
         errInvalidQty: 'ದಯವಿಟ್ಟು 1 ಮತ್ತು ಉಳಿದ ಪ್ರಮಾಣದ ನಡುವಿನ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.',
         donatedLbl: 'ದಾನ ಮಾಡಿದ್ದು', agoLbl: 'ಹಿಂದೆ', liveLbl: 'ಲೈವ್', safeForLbl: 'ಸುರಕ್ಷಿತ ಅವಧಿ:', atTempLbl: 'ರಲ್ಲಿ', autoSafeLbl: 'ಅಂದಾಜು ಸುರಕ್ಷಿತ ಅವಧಿ', rideWord: 'ಪ್ರಯಾಣ',
         stCancelled: 'ರದ್ದುಗೊಂಡಿದೆ', delivDelayWarn: '⚠ ವಿಳಂಬ ಎಚ್ಚರಿಕೆ: 30 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಸುರಕ್ಷಿತ ಅವಧಿ!', delivAutoCancelled: '⛔ ಸ್ವಯಂ-ರದ್ದು: 25 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಸುರಕ್ಷಿತ ಅವಧಿ!',
-        recCancelNotice: 'ಆಹಾರ ರದ್ದುಗೊಂಡಿದೆ (ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ): ಸುರಕ್ಷಿತ ಅವಧಿಯೊಳಗೆ (< 25 ನಿಮಿಷ ಬಾಕಿ) ತಲುಪಿಸಲು ಸಾಧ್ಯವಾಗದ ಕಾರಣ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.'
+        recCancelNotice: 'ಆಹಾರ ರದ್ದುಗೊಂಡಿದೆ (ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ): ಸುರಕ್ಷಿತ ಅವಧಿಯೊಳಗೆ (< 25 ನಿಮಿಷ ಬಾಕಿ) ತಲುಪಿಸಲು ಸಾಧ್ಯವಾಗದ ಕಾರಣ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.',
+        meal48: 'ಕೊನೆಯ ಊಟ: 48+ ಗಂಟೆ ಹಿಂದೆ', meal24: 'ಕೊನೆಯ ಊಟ: 24 ಗಂಟೆ ಹಿಂದೆ', meal12: 'ಕೊನೆಯ ಊಟ: 12 ಗಂಟೆ ಹಿಂದೆ', meal6: 'ಕೊನೆಯ ಊಟ: 6 ಗಂಟೆ ಹಿಂದೆ', meal0: 'ಕೊನೆಯ ಊಟ: ಈಗಷ್ಟೇ (0h)',
+        changeDropBtn: '📍 ಡ್ರಾಪ್ ಸ್ಥಳ ಬದಲಿಸಿ', applyLocBtn: 'ಸ್ಥಳ ನವೀಕರಿಸಿ', fairCapLbl: 'ನ್ಯಾಯಯುತ ಮಿತಿ: ಗರಿಷ್ಠ', splitAcrossLbl: 'ಹಂಚಿಕೆ', prioWaitLbl: 'ಆದ್ಯತಾ ಅವಧಿ', prioLockedMsg: '18+ ಗಂಟೆ ಕಾಯುತ್ತಿರುವ ಆಶ್ರಯಗಳಿಗೆ ಆದ್ಯತಾ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ!'
       },
       te: {
         darkMode: 'డార్క్ మోడ్', logout: 'లాగౌట్', heroBadge: 'ఆహారం కాపాడండి • ఆశ నింపండి', roleTitle: 'మీ పాత్రను ఎంచుకోండి', tagline: 'ఆహారం వృథా కాకూడదు, ఎవరూ ఆకలితో ఉండకూడదు',
@@ -706,7 +720,9 @@
         errInvalidQty: 'దయచేసి 1 మరియు మిగిలిన మొత్తానికి మధ్య సరైన సంఖ్యను నమోదు చేయండి.',
         donatedLbl: 'దానం చేసిన సమయం', agoLbl: 'క్రితం', liveLbl: 'లైవ్', safeForLbl: 'సురక్షిత సమయం:', atTempLbl: 'వద్ద', autoSafeLbl: 'అంచనా సురక్షిత కాలం', rideWord: 'ప్రయాణం',
         stCancelled: 'రద్దు చేయబడింది', delivDelayWarn: '⚠ ఆలస్యం హెచ్చరిక: 30 నిమిషాల కంటే తక్కువ సమయం ఉంది!', delivAutoCancelled: '⛔ ఆటో-రద్దు: 25 నిమిషాల కంటే తక్కువ సురಕ್ಷಿತ సమయం!',
-        recCancelNotice: 'ఆహారం రద్దు (భద్రతా హెచ్చరిక): సురక్షిత సమయంలోపు (< 25 నిమిషాలు మిగిలి) డెలివరీ కానందున రద్దు చేయబడింది.'
+        recCancelNotice: 'ఆహారం రద్దు (భద్రతా హెచ్చరిక): సురక్షిత సమయంలోపు (< 25 నిమిషాలు మిగిలి) డెలివరీ కానందున రద్దు చేయబడింది.',
+        meal48: 'చివరి భోజనం: 48+ గం. క్రితం', meal24: 'చివరి భోజనం: 24 గం. క్రితం', meal12: 'చివరి భోజనం: 12 గం. క్రితం', meal6: 'చివరి భోజనం: 6 గం. క్రితం', meal0: 'చివరి భోజనం: ఇప్పుడే (0h)',
+        changeDropBtn: '📍 డ్రాప్ స్థలం మార్చండి', applyLocBtn: 'స్థలం అప్‌డేట్', fairCapLbl: 'సమాన వాటా గరిష్టం:', splitAcrossLbl: 'పంపిణీ', prioWaitLbl: 'ప్రాధాన్యత సమయం', prioLockedMsg: '18+ గంటలుగా వేచి ఉన్న ఆశ్రయాలకు ప్రాధాన్యత సమయం అమల్లో ఉంది!'
       },
       ta: {
         darkMode: 'இருண்ட பயன்முறை', logout: 'வெளியேறு', heroBadge: 'உணவை காப்போம்', roleTitle: 'உங்கள் பங்கைத் தேர்ந்தெடுக்கவும்', tagline: 'உணவு வீணாகக் கூடாது, யாரும் பசியுடன் இருக்கக் கூடாது',
@@ -752,7 +768,9 @@
         errInvalidQty: '1 மற்றும் மீதமுள்ள அளவிற்குள் சரியான எண்ணை உள்ளிடவும்.',
         donatedLbl: 'வழங்கிய நேரம்', agoLbl: 'முன்பு', liveLbl: 'நேரலை', safeForLbl: 'பாதுகாப்பு காலம்:', atTempLbl: 'வெப்பநிலையில்', autoSafeLbl: 'கணிக்கப்பட்ட பாதுகாப்பு நேரம்', rideWord: 'பயணம்',
         stCancelled: 'ரத்து செய்யப்பட்டது', delivDelayWarn: '⚠ தாமத எச்சரிக்கை: 30 நிமிடத்திற்குள் பாதுகாப்பு நேரம்!', delivAutoCancelled: '⛔ தானாக ரத்து: 25 நிமிடத்திற்குள் பாதுகாப்பு நேரம்!',
-        recCancelNotice: 'உணவு ரத்து (பாதுகாப்பு எச்சரிக்கை): பாதுகாப்பான நேரத்திற்குள் (< 25 நிமிடம் மீதம்) வழங்க முடியாததால் தானாக ரத்து செய்யப்பட்டது.'
+        recCancelNotice: 'உணவு ரத்து (பாதுகாப்பு எச்சரிக்கை): பாதுகாப்பான நேரத்திற்குள் (< 25 நிமிடம் மீதம்) வழங்க முடியாததால் தானாக ரத்து செய்யப்பட்டது.',
+        meal48: 'கடைசி உணவு: 48+ மணி முன்', meal24: 'கடைசி உணவு: 24 மணி முன்', meal12: 'கடைசி உணவு: 12 மணி முன்', meal6: 'கடைசி உணவு: 6 மணி முன்', meal0: 'கடைசி உணவு: இப்போது (0h)',
+        changeDropBtn: '📍 இறக்கும் இடத்தை மாற்று', applyLocBtn: 'இடம் புதுப்பி', fairCapLbl: 'நியாயமான வரம்பு: அதிகபட்சம்', splitAcrossLbl: 'பகிர்வு', prioWaitLbl: 'முன்னுரிமை நேரம்', prioLockedMsg: '18+ மணி நேரம் காத்திருக்கும் இல்லங்களுக்கு முன்னுரிமை நேரம்!'
       },
       mr: {
         darkMode: 'डार्क मोड', logout: 'लॉगआउट', heroBadge: 'अन्न वाचवा • आशा जागवा', roleTitle: 'तुमची भूमिका निवडा', tagline: 'अन्न वाया जाऊ नये, कोणीही उपाशी राहू नये',
@@ -798,7 +816,9 @@
         errInvalidQty: 'कृपया 1 ते शिल्लक प्रमाणातील योग्य संख्या टाका.',
         donatedLbl: 'दान केल्याची वेळ', agoLbl: 'पूर्वी', liveLbl: 'लाईव्ह', safeForLbl: 'सुरक्षित कालावधी:', atTempLbl: 'तापमानावर', autoSafeLbl: 'अंदाजित सुरक्षित कालावधी', rideWord: 'प्रवास',
         stCancelled: 'रद्द केले', delivDelayWarn: '⚠ विलंब इशारा: 30 मिनिटांपेक्षा कमी सुरक्षित वेळ शिल्लक!', delivAutoCancelled: '⛔ स्वयंचलित रद्द: 25 मिनिटांपेक्षा कमी सुरक्षित वेळ!',
-        recCancelNotice: 'अन्न रद्द (सुरक्षा इशारा): सुरक्षित कालावधीत (< 25 मिनिटे शिल्लक) पोहोचवता न आल्यामुळे अन्न रद्द करण्यात आले.'
+        recCancelNotice: 'अन्न रद्द (सुरक्षा इशारा): सुरक्षित कालावधीत (< 25 मिनिटे शिल्लक) पोहोचवता न आल्यामुळे अन्न रद्द करण्यात आले.',
+        meal48: 'शेवटचे जेवण: 48+ तास आधी', meal24: 'शेवटचे जेवण: 24 तास आधी', meal12: 'शेवटचे जेवण: 12 तास आधी', meal6: 'शेवटचे जेवण: 6 तास आधी', meal0: 'शेवटचे जेवण: आत्ताच (0h)',
+        changeDropBtn: '📍 ड्रॉप ठिकाण बदला', applyLocBtn: 'ठिकाण अपडेट करा', fairCapLbl: 'योग्य मर्यादा: कमाल', splitAcrossLbl: 'विभागणी', prioWaitLbl: 'प्राधान्य वेळ', prioLockedMsg: '18+ तासांपासून प्रतीक्षा करणाऱ्या आश्रमांसाठी प्राधान्य वेळ सुरू आहे!'
       }
     };
 
@@ -1076,6 +1096,8 @@
             id: r.id, donorName: r.donor_name, donorPhone: r.donor_phone || '',
             donorLat: Number(r.donor_lat || 12.9756), donorLng: Number(r.donor_lng || 77.6066),
             name: r.name, type: r.food_type, qty: Number(r.qty),
+            originalQty: Number(r.original_qty || r.qty),
+            claims: Array.isArray(r.claims) ? r.claims : [],
             remaining: r.remaining_servings != null ? Number(r.remaining_servings) : (r.status === 'Posted' ? Number(r.qty) : 0),
             preparedAt: r.prepared_at || r.created_at || new Date().toISOString(),
             win: r.pickup_window, addr: r.addr, dist: r.dist, status: r.status,
@@ -1350,15 +1372,43 @@
       return { score, temp: temp.toFixed(1), liveWeather, transitMin, distKm: distKm.toFixed(1), level, safeRemSec };
     }
 
+    function updateReceiverProfile() {
+      const hrs = Number(document.getElementById('rLastMeal')?.value ?? 24);
+      const cap = Math.max(10, Number(document.getElementById('rCap')?.value ?? 80));
+      const iso = new Date(Date.now() - hrs * 3600000).toISOString();
+      if (currentUser) {
+        currentUser.last_meal_received_at = iso;
+        currentUser.capacity_servings = cap;
+        const u = state.users.find(x => x.id === currentUser.id);
+        if (u) { u.last_meal_received_at = iso; u.capacity_servings = cap; }
+        fetch('/api/users', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: currentUser.id, lastMealHoursAgo: hrs, capacityServings: cap })
+        }).catch(() => {});
+      }
+      renderReceiver(true);
+    }
+
     function assessFairnessWeb(d) {
-      const u = currentUser ? state.users.find(x => x.id === currentUser.id) : null;
-      const lastMeal = u && u.last_meal_received_at ? parseUtcMs(u.last_meal_received_at) : (Date.now() - 28 * 3600000);
-      const hrsSince = Math.min(72, Math.max(0, (Date.now() - lastMeal) / 3600000));
-      const hungerPts = (hrsSince / 72) * 50;
+      const u = currentUser ? (state.users.find(x => x.id === currentUser.id) || currentUser) : null;
+      const selHrs = document.getElementById('rLastMeal') ? Number(document.getElementById('rLastMeal').value) : null;
+      const lastMeal = u && u.last_meal_received_at
+        ? parseUtcMs(u.last_meal_received_at)
+        : (Date.now() - (selHrs != null ? selHrs : 24) * 3600000);
+      const hrsSince = Math.min(72, Math.max(0, Math.round((Date.now() - lastMeal) / 3600000)));
+      const cap = Number(document.getElementById('rCap')?.value || u?.capacity_servings || 80);
+      const rem = d.remaining ?? d.qty;
+      const total = d.originalQty || d.qty;
+      const capRatio = Math.min(1, Math.min(rem, cap) / Math.max(1, cap));
       const distKm = haversineKmWeb(d.donorLat ?? 12.9756, d.donorLng ?? 77.6066, receiverGps[0], receiverGps[1]);
-      const distPts = Math.max(0, 25 - distKm * 1.2);
-      const score = Math.round(hungerPts + distPts + 15);
-      return { score, high: hrsSince >= 18 };
+      const rawScore = (hrsSince * 1.5) + (capRatio * 25) - (distKm * 2.0);
+      const normScore = Math.max(5, Math.min(100, Math.round((rawScore / 133) * 100)));
+      const tier = hrsSince >= 18 ? 'HIGH_PRIORITY' : (hrsSince >= 6 ? 'BALANCED' : 'RECENTLY_FED');
+      const fairMax = total >= 100 ? Math.max(25, Math.round(total * 0.60)) : total;
+      const fairCap = Math.max(1, Math.min(rem, cap, fairMax));
+      const elapsedPostSec = d.preparedAt ? Math.max(0, Math.floor((Date.now() - parseUtcMs(d.preparedAt)) / 1000)) : 9999;
+      const lockSec = (hrsSince < 18 && elapsedPostSec < 600) ? (600 - elapsedPostSec) : 0;
+      return { score: rawScore, normScore, hrsSince, capFitPct: Math.round(capRatio * 100), tier, high: hrsSince >= 18, fairCap, lockSec };
     }
 
     const AUTO_CANCEL_SEC = 25 * 60;
@@ -1468,9 +1518,19 @@
 
       document.getElementById('receiverFeed').innerHTML = list.map(({ d, spoil, fair }) => {
         const rem = d.remaining ?? d.qty;
+        const total = Math.max(rem, d.originalQty || d.qty);
+        const claimedCount = Math.max(0, total - rem);
+        const pct = total > 0 ? Math.min(100, Math.round((claimedCount / total) * 100)) : 0;
         const riskColor = spoil.level === 'SAFE' ? 'background:#d1fae5;color:#065f46;' : (spoil.level === 'CAUTION' ? 'background:#fef3c7;color:#92400e;' : 'background:#fee2e2;color:#991b1b;');
         const riskText = spoil.level === 'SAFE' ? tr('riskSafe') : (spoil.level === 'CAUTION' ? tr('riskCaution') : tr('riskUnsafe'));
-        const fairBadge = fair.high ? tr('fairHigh') : tr('fairStd');
+        const tierLabel = fair.tier === 'HIGH_PRIORITY' ? '★ HIGH PRIORITY' : (fair.tier === 'BALANCED' ? 'BALANCED PRIORITY' : 'STANDARD PRIORITY');
+        const tierColor = fair.tier === 'HIGH_PRIORITY' ? 'background:#e0e7ff;color:#3730a3;' : 'background:rgba(148,163,184,0.16);color:var(--text);';
+        const claimsArr = d.claims || [];
+        const ledgerTxt = claimsArr.length
+          ? `${tr('splitAcrossLbl')}: ` + claimsArr.map(c => `${trDyn(c.receiver_name)} (${c.servings_claimed})`).join(' • ')
+          : `${tr('fairCapLbl')} ${fair.fairCap} ${tr('servingsWord')}`;
+        const defaultQty = Math.min(rem, fair.fairCap);
+        const lockTxt = fair.lockSec > 0 ? `⏳ ${tr('prioWaitLbl')}: ${Math.floor(fair.lockSec/60)}m ${String(fair.lockSec%60).padStart(2,'0')}s` : '';
         return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
@@ -1479,32 +1539,72 @@
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
             <span class="pill" data-live-spoil-id="${d.id}" style="${riskColor}">${riskText} • ${spoil.score}% • ${spoil.temp}°C${spoil.liveWeather ? ' (' + tr('liveLbl') + ')' : ''}</span>
-            <span class="pill" style="background:#e0e7ff;color:#3730a3;">${fairBadge}</span>
+            <span class="pill" style="${tierColor}">${tierLabel} • ${fair.normScore}/100 (${fair.hrsSince}h • ${fair.capFitPct}%)</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
             <span class="pill" data-live-age-id="${d.id}" style="background:rgba(148,163,184,0.16);color:var(--text);">🕒 ${tr('donatedLbl')}: ${formatElapsedAge(d.preparedAt)}</span>
             <span class="pill" data-live-safelife-id="${d.id}" style="${riskColor}">⏳ ${tr('safeForLbl')} ${formatSafeDuration(spoil.safeRemSec, true)} @ ${spoil.temp}°C</span>
           </div>
-          <h3 style="margin-bottom:6px;">${trDyn(d.name)}</h3>
-          <p style="font-size:12.5px; color:var(--muted);">${tr('byWord')} ${trDyn(d.donorName || '-')} • <strong>${rem}/${d.qty}</strong> ${tr('servingsWord')}</p>
-          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">${d.addr}</p>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input id="batchQty-${d.id}" type="number" min="1" max="${rem}" value="${rem}" class="input" style="max-width:86px; margin:0; text-align:center;" />
-            <button class="btn ${spoil.level === 'UNSAFE' ? 'btn-ghost' : 'btn-accent'}" style="flex:1;" onclick="claimFood(${d.id})">${rem < d.qty || rem >= 100 ? tr('claimBatchBtn') : tr('claimBtn')}</button>
+          <div style="background:rgba(148,163,184,0.18); height:7px; border-radius:999; overflow:hidden; margin-bottom:4px;">
+            <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,var(--emerald),var(--orange));"></div>
           </div>
+          <p style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">${ledgerTxt}</p>
+          <h3 style="margin-bottom:6px;">${trDyn(d.name)}</h3>
+          <p style="font-size:12.5px; color:var(--muted);">${tr('byWord')} ${trDyn(d.donorName || '-')} • <strong>${rem}/${total}</strong> ${tr('servingsWord')}</p>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">${d.addr}</p>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input id="batchQty-${d.id}" type="number" min="1" max="${fair.fairCap}" value="${defaultQty}" class="input" style="max-width:78px; margin:0; text-align:center;" />
+            <button class="btn ${spoil.level === 'UNSAFE' || fair.lockSec > 0 ? 'btn-ghost' : 'btn-accent'}" style="flex:1;" onclick="claimFood(${d.id})">${lockTxt || (rem < total || rem >= 100 ? tr('claimBatchBtn') : tr('claimBtn'))}</button>
+            ${spoil.level === 'UNSAFE' ? `<button class="chip" onclick="toggleRelocBox(${d.id})">${tr('changeDropBtn')}</button>` : ''}
+          </div>
+          ${spoil.level === 'UNSAFE' ? `
+          <div id="reloc-${d.id}" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); display:flex; flex-direction:column; gap:6px;">
+            <input id="relocAddr-${d.id}" class="input" style="margin:0; font-size:12.5px;" placeholder="Nearer drop city/address (e.g., Indiranagar, Bengaluru)" />
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input id="relocLat-${d.id}" type="number" step="0.0001" class="input" style="max-width:110px; margin:0;" value="${(d.donorLat ?? 12.9756).toFixed(4)}" />
+              <input id="relocLng-${d.id}" type="number" step="0.0001" class="input" style="max-width:110px; margin:0;" value="${(d.donorLng ?? 77.6066).toFixed(4)}" />
+              <button class="btn btn-primary" style="flex:1; padding:8px 12px;" onclick="applyRelocLocation(${d.id})">${tr('applyLocBtn')}</button>
+            </div>
+          </div>` : ''}
         </div>`;
       }).join('') || '<p style="color:var(--muted);">-</p>';
     }
+
+    function toggleRelocBox(id) {
+      const el = document.getElementById('reloc-' + id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    async function applyRelocLocation(id) {
+      const addr = document.getElementById('relocAddr-' + id)?.value.trim();
+      let lat = parseFloat(document.getElementById('relocLat-' + id)?.value);
+      let lng = parseFloat(document.getElementById('relocLng-' + id)?.value);
+      if (addr) {
+        const geo = await geocodeAddressCoords(addr);
+        if (geo) { lat = geo[0]; lng = geo[1]; }
+      }
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      receiverGps = [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
+      if (document.getElementById('rLat')) document.getElementById('rLat').value = receiverGps[0];
+      if (document.getElementById('rLng')) document.getElementById('rLng').value = receiverGps[1];
+      document.getElementById('rGpsLabel').textContent = `GPS: ${receiverGps[0]}, ${receiverGps[1]}`;
+      toast(tr('toastGpsOk'));
+      renderReceiver(true);
+    }
+
     async function claimFood(id) {
       const recPhone = document.getElementById('rPhone')?.value.trim() || '';
       if (!isValidPhone(recPhone)) return toast(tr('errNeedRecPhone'));
       const d = state.donations.find(x => x.id === id);
       if (!d) return;
       const spoil = assessSpoilageWeb(d);
-      if (spoil.level === 'UNSAFE') return toast(tr('errUnsafeTransit'));
+      if (spoil.level === 'UNSAFE') { toggleRelocBox(id); return toast(tr('errUnsafeTransit')); }
+      const fair = assessFairnessWeb(d);
+      if (fair.lockSec > 0) return toast(tr('prioLockedMsg'));
       const rem = d.remaining ?? d.qty;
       const reqQty = Number(document.getElementById(`batchQty-${id}`)?.value || rem);
       if (!Number.isInteger(reqQty) || reqQty <= 0 || reqQty > rem) return toast(tr('errInvalidQty'));
+      if (reqQty > fair.fairCap) return toast(`${tr('fairCapLbl')} ${fair.fairCap} ${tr('servingsWord')}`);
       const recName = currentUser ? currentUser.name : 'Shanti Old Age Home';
       try {
         await fetch('/api/donations', {

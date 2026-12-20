@@ -48,6 +48,8 @@ public class ReceiverDashboardController {
     @FXML private ComboBox<String> foodTypeFilter;
     @FXML private TextField maxDistanceField;
     @FXML private TextField minServingsField;
+    @FXML private ComboBox<String> lastMealHoursCombo;
+    @FXML private TextField capacityField;
     @FXML private TextField recLatField;
     @FXML private TextField recLngField;
     @FXML private FlowPane availableCardsContainer;
@@ -100,6 +102,21 @@ public class ReceiverDashboardController {
         }
         foodTypeFilter.getItems().setAll("ALL", "VEG", "NON_VEG", "VEGAN");
         foodTypeFilter.setValue("ALL");
+        if (lastMealHoursCombo != null) {
+            lastMealHoursCombo.getItems().setAll("48h+ since last meal", "24h since last meal", "12h since last meal", "6h since last meal", "Just ate (0h)");
+            if (user instanceof Receiver r && r.getLastMealReceivedAt() != null) {
+                long h = Math.max(0, Duration.between(r.getLastMealReceivedAt(), LocalDateTime.now()).toHours());
+                lastMealHoursCombo.setValue(h >= 36 ? "48h+ since last meal" : h >= 18 ? "24h since last meal" : h >= 9 ? "12h since last meal" : h >= 3 ? "6h since last meal" : "Just ate (0h)");
+            } else {
+                lastMealHoursCombo.setValue("24h since last meal");
+            }
+            lastMealHoursCombo.setOnAction(e -> applyShelterHungerProfile());
+        }
+        if (capacityField != null) {
+            int cap = (user instanceof Receiver r && r.getCapacityServings() > 0) ? r.getCapacityServings() : 80;
+            capacityField.setText(String.valueOf(cap));
+            capacityField.setOnAction(e -> applyShelterHungerProfile());
+        }
         ratingCombo.getItems().setAll(5, 4, 3, 2, 1);
         ratingCombo.setValue(5);
 
@@ -170,6 +187,20 @@ public class ReceiverDashboardController {
         });
     }
 
+    private void applyShelterHungerProfile() {
+        User current = SessionManager.getInstance().getCurrentUser();
+        if (current instanceof Receiver rec) {
+            String sel = lastMealHoursCombo != null ? lastMealHoursCombo.getValue() : "24h since last meal";
+            int hrs = sel != null && sel.startsWith("48") ? 48 : sel != null && sel.startsWith("24") ? 24 : sel != null && sel.startsWith("12") ? 12 : sel != null && sel.startsWith("6") ? 6 : 0;
+            rec.setLastMealReceivedAt(LocalDateTime.now().minusHours(hrs));
+            if (capacityField != null) {
+                int cap = (int) parseDoubleOr(capacityField.getText(), rec.getCapacityServings());
+                if (cap > 0) rec.setCapacityServings(cap);
+            }
+        }
+        handleFilter();
+    }
+
     @FXML
     public void handleFilter() {
         if (recLatField != null && recLngField != null) {
@@ -237,18 +268,41 @@ public class ReceiverDashboardController {
             title.getStyleClass().add("title-md");
             title.setWrapText(true);
 
+            int total = d.getQuantityServings();
             int rem = d.getRemainingServings();
+            int claimed = Math.max(0, total - rem);
+            int fairCap = donationService.getFairShareCap(d, rec);
+            long lockSec = donationService.getPriorityWindowRemainingSeconds(d, rec);
+
             HBox pills = new HBox(6);
-            Label serv = new Label(I18nManager.get("split.remaining") + ": " + rem + "/" + d.getQuantityServings());
+            Label serv = new Label(I18nManager.get("split.remaining") + ": " + rem + "/" + total);
             serv.setStyle("-fx-background-color: #10B981; -fx-text-fill: white; -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 9; -fx-background-radius: 999;");
 
             FairnessMatchingService.FairnessScore fs = donationService.assessFairness(d, rec);
-            String fairText = "HIGH_PRIORITY".equals(fs.tier())
-                    ? I18nManager.get("fairness.priority")
-                    : I18nManager.get("fairness.balanced");
-            Label fairPill = new Label(fairText);
-            fairPill.setStyle("-fx-background-color: rgba(99,102,241,0.14); -fx-text-fill: #4F46E5; -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 9; -fx-background-radius: 999;");
+            String tierText = "HIGH_PRIORITY".equals(fs.tier())
+                    ? "HIGH PRIORITY"
+                    : "BALANCED".equals(fs.tier()) ? "BALANCED PRIORITY" : "STANDARD PRIORITY";
+            Label fairPill = new Label(String.format("%s • %d/100 (%dh wait • %d%% fit)",
+                    tierText, fs.normalizedScore100(), fs.hoursSinceLastMeal(), fs.capacityFitPct()));
+            String fairBg = "HIGH_PRIORITY".equals(fs.tier())
+                    ? "-fx-background-color: rgba(79,70,229,0.18); -fx-text-fill: #4338CA;"
+                    : "-fx-background-color: rgba(99,102,241,0.12); -fx-text-fill: #4F46E5;";
+            fairPill.setStyle(fairBg + " -fx-font-weight: 800; -fx-font-size: 11px; -fx-padding: 4 9; -fx-background-radius: 999;");
+            fairPill.setWrapText(true);
             pills.getChildren().addAll(serv, fairPill);
+
+            // Live Split-Progress Bar + Multi-Shelter Claim Ledger + Fair-Share Cap
+            double progress = total > 0 ? (double) claimed / total : 0.0;
+            ProgressBar splitBar = new ProgressBar(progress);
+            splitBar.setMaxWidth(Double.MAX_VALUE);
+            splitBar.setPrefHeight(8);
+            List<String> ledger = donationService.getClaimsLedger(d.getId());
+            String ledgerTxt = ledger.isEmpty()
+                    ? String.format("Fair-Share Cap: max %d servings per shelter", fairCap)
+                    : "Split across: " + String.join(" • ", ledger) + " | Cap: " + fairCap;
+            Label ledgerLbl = new Label(ledgerTxt);
+            ledgerLbl.setWrapText(true);
+            ledgerLbl.setStyle("-fx-font-size: 11px; -fx-opacity: 0.85;");
 
             // Dynamic Spoilage & Safe-Transit Risk Pill
             SpoilageRiskEngine.SpoilageAssessment spoilage = donationService.assessSpoilage(d, receiverOrigin);
@@ -275,14 +329,16 @@ public class ReceiverDashboardController {
             addr.setWrapText(true);
             addr.getStyleClass().add("subtitle");
 
-            // Split-Batch Claim Row
-            int defaultBatch = (rec != null) ? Math.min(rem, rec.getCapacityServings()) : rem;
+            // Split-Batch Claim Row (capped by Fair-Share Cap + Priority Window)
+            int defaultBatch = Math.min(rem, fairCap);
             TextField batchField = new TextField(String.valueOf(defaultBatch));
-            batchField.setPrefWidth(78);
+            batchField.setPrefWidth(72);
 
-            Button claimBtn = new Button(I18nManager.get("split.claim_batch"));
+            Button claimBtn = new Button(lockSec > 0
+                    ? String.format("Priority Window (%dm %02ds)", lockSec / 60, lockSec % 60)
+                    : I18nManager.get("split.claim_batch"));
             claimBtn.getStyleClass().add("btn-accent");
-            claimBtn.setDisable(!spoilage.isSafeToClaim());
+            claimBtn.setDisable(!spoilage.isSafeToClaim() || lockSec > 0);
             HBox.setHgrow(claimBtn, Priority.ALWAYS);
             claimBtn.setMaxWidth(Double.MAX_VALUE);
             claimBtn.setOnAction(e -> {
@@ -302,7 +358,32 @@ public class ReceiverDashboardController {
             claimRow.setAlignment(Pos.CENTER_LEFT);
 
             card.setUserData(d);
-            card.getChildren().addAll(top, title, pills, spoilagePill, agePill, expiryPill, donor, addr, claimRow);
+            card.getChildren().addAll(top, title, pills, splitBar, ledgerLbl, spoilagePill, agePill, expiryPill, donor, addr, claimRow);
+
+            // If Unsafe Transit due to distance, provide inline Re-Edit Location box so receiver can choose a nearer drop point
+            if (!spoilage.isSafeToClaim()) {
+                TextField newLat = new TextField(String.format("%.4f", d.getLocation() != null ? d.getLocation().getLatitude() : 12.9756));
+                newLat.setPromptText("Lat");
+                newLat.setPrefWidth(78);
+                TextField newLng = new TextField(String.format("%.4f", d.getLocation() != null ? d.getLocation().getLongitude() : 77.6066));
+                newLng.setPromptText("Lng");
+                newLng.setPrefWidth(78);
+                Button moveLocBtn = new Button("Set Nearer Drop");
+                moveLocBtn.getStyleClass().add("btn-outline");
+                moveLocBtn.setOnAction(ev -> {
+                    double la = parseDoubleOr(newLat.getText(), receiverOrigin.getLatitude());
+                    double lo = parseDoubleOr(newLng.getText(), receiverOrigin.getLongitude());
+                    if (la >= -90 && la <= 90 && lo >= -180 && lo <= 180) {
+                        receiverOrigin = new GeoLocation(la, lo);
+                        if (recLatField != null) recLatField.setText(String.format("%.4f", la));
+                        if (recLngField != null) recLngField.setText(String.format("%.4f", lo));
+                        handleFilter();
+                    }
+                });
+                HBox relocBox = new HBox(6, newLat, newLng, moveLocBtn);
+                relocBox.setAlignment(Pos.CENTER_LEFT);
+                card.getChildren().add(relocBox);
+            }
             availableCardsContainer.getChildren().add(card);
         }
     }

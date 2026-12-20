@@ -26,17 +26,19 @@
                         </VBox>
                     </HBox>
 
-                    <!-- Filters Toolbar -->
-                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="bento-card" style="-fx-padding: 12 16;">
-                        <TextField fx:id="searchField" promptText="Search food name..." prefWidth="165"/>
-                        <ComboBox fx:id="foodTypeFilter" prefWidth="125"/>
-                        <TextField fx:id="maxDistanceField" promptText="Max km (e.g. 15)" prefWidth="115"/>
-                        <TextField fx:id="minServingsField" promptText="Min servings" prefWidth="105"/>
-                        <TextField fx:id="recLatField" promptText="Lat" prefWidth="90"/>
-                        <TextField fx:id="recLngField" promptText="Lng" prefWidth="90"/>
+                    <!-- Filters & Shelter Priority Toolbar -->
+                    <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" styleClass="bento-card" style="-fx-padding: 12 16;">
+                        <TextField fx:id="searchField" promptText="Search food name..." prefWidth="155"/>
+                        <ComboBox fx:id="foodTypeFilter" prefWidth="115"/>
+                        <TextField fx:id="maxDistanceField" promptText="Max km" prefWidth="85"/>
+                        <TextField fx:id="minServingsField" promptText="Min qty" prefWidth="80"/>
+                        <ComboBox fx:id="lastMealHoursCombo" prefWidth="155"/>
+                        <TextField fx:id="capacityField" promptText="Capacity" prefWidth="80"/>
+                        <TextField fx:id="recLatField" promptText="Lat" prefWidth="85"/>
+                        <TextField fx:id="recLngField" promptText="Lng" prefWidth="85"/>
                         <Button text="Apply Filters" onAction="#handleFilter" styleClass="btn-primary" minWidth="-Infinity"/>
                         <Button text="%btn.open_map" onAction="#handleOpenMap" styleClass="btn-outline" minWidth="-Infinity"/>
-                    </HBox>
+                    </FlowPane>
 
                     <!-- Food Drop Cards Feed -->
                     <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
