@@ -244,6 +244,7 @@ public class ReceiverDashboardController {
                 .filter(d -> "ALL".equals(typeStr) || d.getFoodType() == FoodType.valueOf(typeStr))
                 .filter(d -> DistanceUtil.calculateKm(receiverOrigin, d.getLocation()) <= maxKm)
                 .filter(d -> d.getRemainingServings() >= minServ)
+                .filter(d -> donationService.assessSpoilage(d, receiverOrigin).safeRemainingMinutes() > 0)
                 .toList();
 
         renderFoodDropCards(filtered, rec);
